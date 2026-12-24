@@ -49,3 +49,4 @@ npm run preview
 - **Leadership & office hubs:** edit `src/features/about/data.ts` and `src/features/contact/data.ts`.
 - **Products catalog:** edit `src/features/products/data.ts`.
 - **Extracting a feature later:** each folder under `src/features/` can move directly into a separate Vite subdomain app (for example, `portal.yourdomain.com`) with minimal refactoring.
+# NeevFinance
