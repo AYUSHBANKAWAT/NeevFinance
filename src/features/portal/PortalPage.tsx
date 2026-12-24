@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Lock, LogOut } from 'lucide-react';
+import { ExternalLink, Lock, LogOut } from 'lucide-react';
+import { siteConfig } from '../../shared/config/siteConfig';
 import { portalAllocationData, portalHoldingsPreview, portalRecentNotices } from './data';
 
 export function PortalPage() {
   const [signedIn, setSignedIn] = useState(false);
-  const [email, setEmail] = useState('familyoffice@example.in');
+  const [email, setEmail] = useState('client@neevwealthcreators.co.in');
   const [password, setPassword] = useState('••••••••••••');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -19,15 +20,27 @@ export function PortalPage() {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
             <div className="lg:col-span-6">
               <h2 className="type-heading" style={{ color: 'var(--ink)' }}>
-                Client and advisor portal preview
+                Client login and dashboard preview
               </h2>
               <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-                Explore an illustrative read-only consolidated family dashboard showing multi-asset allocations, holdings breakdown, and recent regulatory notes. No real credentials are sent or stored.
+                Existing FundzBazar investors can sign in directly below to track live mutual fund and insurance portfolios. You can also open the read-only sample dashboard to preview consolidated reporting.
               </p>
 
+              <div className="mt-7">
+                <a
+                  href={siteConfig.fundzBazarLoginUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-primary"
+                >
+                  FundzBazar client sign in
+                  <ExternalLink size={16} strokeWidth={2} />
+                </a>
+              </div>
+
               <ul className="mt-8 flex flex-col gap-3 pl-5 type-body prose-measure" style={{ color: 'var(--ink)' }}>
+                <li>Real-time mutual fund, SIP, and insurance portfolio visibility</li>
                 <li>Consolidated asset allocation across equity, debt, alternatives, and gold</li>
-                <li>Holdings summary table with illustrative XIRR and portfolio weights</li>
                 <li>Latest RBI, SEBI, and tax reminders surfaced beside portfolio data</li>
               </ul>
             </div>
@@ -40,10 +53,10 @@ export function PortalPage() {
               >
                 <div className="flex items-center gap-2 type-body font-bold" style={{ color: 'var(--ink)' }}>
                   <Lock size={18} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
-                  <span>Read-only demo sign in</span>
+                  <span>Read-only demo preview</span>
                 </div>
                 <p className="mt-2 type-sm" style={{ color: 'var(--ink-muted)' }}>
-                  Submit the pre-filled form to inspect the sample reporting dashboard.
+                  Submit the pre-filled form to inspect a sample reporting dashboard. No real credentials are sent.
                 </p>
 
                 <div className="mt-6 flex flex-col gap-4">
@@ -111,7 +124,7 @@ export function PortalPage() {
               Sample family office portfolio
             </h2>
             <p className="mt-2 type-sm tabular-nums" style={{ color: 'var(--ink-muted)' }}>
-              Read-only illustration · Account reference DEMO-FO-2026 · Signed in as {email}
+              Read-only illustration · Account reference DEMO-NWC-2026 · Viewing as {email}
             </p>
           </div>
           <button
@@ -162,9 +175,9 @@ export function PortalPage() {
 
         <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <h2 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
+            <h3 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
               Allocation versus benchmark
-            </h2>
+            </h3>
             <div className="mt-6 flex flex-col gap-6">
               {portalAllocationData.map((item) => (
                 <div key={item.sleeve}>
@@ -176,7 +189,7 @@ export function PortalPage() {
                       {item.value} ({item.weight}%) · Portfolio {item.change} vs Benchmark {item.benchmark}
                     </span>
                   </div>
-                  <div className="mt-2 h-2.5 w-full" style={{ backgroundColor: 'var(--surface-subtle)' }}>
+                  <div className="mt-2 h-2.5 w-full" style={{ backgroundColor: 'var(--surface)' }}>
                     <div
                       className="h-full"
                       style={{ width: `${item.weight}%`, backgroundColor: 'var(--accent)' }}
@@ -187,10 +200,10 @@ export function PortalPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 p-6" style={{ backgroundColor: 'var(--surface-subtle)' }}>
-            <h2 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
+          <div className="lg:col-span-5 p-6" style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}>
+            <h3 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
               Recent India notices to review
-            </h2>
+            </h3>
             <ul className="mt-5 flex flex-col divide-y list-none p-0 m-0" style={{ borderColor: 'var(--border)' }}>
               {portalRecentNotices.map((notice) => (
                 <li key={notice.id} className="py-4" style={{ borderColor: 'var(--border)' }}>
@@ -207,9 +220,9 @@ export function PortalPage() {
         </div>
 
         <section className="mt-16">
-          <h2 id="holdings-table-caption" className="type-body font-bold" style={{ color: 'var(--ink)' }}>
+          <h3 id="holdings-table-caption" className="type-body font-bold" style={{ color: 'var(--ink)' }}>
             Illustrative holdings register
-          </h2>
+          </h3>
           <div
             tabIndex={0}
             role="region"

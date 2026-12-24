@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bookmark, ChevronDown, ChevronUp } from 'lucide-react';
+import { Bookmark, ChevronDown, ChevronUp, ExternalLink, FileDown } from 'lucide-react';
+import { investorForms } from '../../shared/config/siteConfig';
 import { notificationCategories, type FinanceNotification, type NotificationCategory } from './data';
 import { fetchNotifications } from './feedService';
 
@@ -189,7 +190,7 @@ export function NotificationsPage() {
                     </div>
 
                     <div className="lg:col-span-7">
-                      <h2 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
+                      <h3 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
                         <button
                           type="button"
                           onClick={() => setExpandedId(isExpanded ? null : item.id)}
@@ -199,7 +200,7 @@ export function NotificationsPage() {
                         >
                           {item.title}
                         </button>
-                      </h2>
+                      </h3>
                       <p className="mt-2 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
                         {item.summary}
                       </p>
@@ -208,7 +209,7 @@ export function NotificationsPage() {
                         <div
                           className="mt-5 p-5"
                           style={{
-                            backgroundColor: 'var(--surface-subtle)',
+                            backgroundColor: 'var(--surface)',
                             borderLeft: '2px solid var(--accent)',
                           }}
                         >
@@ -258,6 +259,42 @@ export function NotificationsPage() {
             })
           )}
         </div>
+
+        {/* Downloads & Investor Forms hub from Neev Wealth Creators */}
+        <section className="mt-16 pt-12" style={{ borderTop: '1px solid var(--border)' }}>
+          <div className="max-w-[64ch]">
+            <h3 className="type-heading" style={{ color: 'var(--ink)' }}>
+              Investor downloads and forms
+            </h3>
+            <p className="mt-3 type-body" style={{ color: 'var(--ink-muted)' }}>
+              Direct access to KYC forms, NACH mandates, transaction slips, FATCA declarations, and tax reckoners via Neev Wealth Creators and Prudent Corporate.
+            </p>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {investorForms.map((form) => (
+              <a
+                key={form.label}
+                href={form.href}
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center justify-between gap-3 p-4 transition-[border-color,background-color] duration-150"
+                style={{
+                  backgroundColor: 'var(--surface)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--ink)',
+                  borderRadius: '2px',
+                }}
+              >
+                <span className="flex items-center gap-3 type-sm font-semibold">
+                  <FileDown size={18} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
+                  {form.label}
+                </span>
+                <ExternalLink size={15} strokeWidth={1.75} style={{ color: 'var(--ink-muted)' }} />
+              </a>
+            ))}
+          </div>
+        </section>
       </div>
     </div>
   );

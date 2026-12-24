@@ -1,44 +1,58 @@
-export interface LeadershipProfile {
-  name: string;
-  title: string;
-  focus: string;
-  experience: string;
-}
-
-export const leadershipTeam: LeadershipProfile[] = [
+export const keyFeatures = [
   {
-    name: 'Raghavendra Kulkarni',
-    title: 'Managing Partner, Family Office',
-    focus: 'Multi-generational wealth governance, family charters, and open-architecture asset allocation.',
-    experience: '22 years in private banking and institutional asset management',
+    id: 'login',
+    title: 'Individual login facilities',
+    description:
+      'Personalized login credentials granting secure access to your own dashboard to monitor investments and insurance portfolios.',
   },
   {
-    name: 'Meera Deshmukh',
-    title: 'Head of Research and Products',
-    focus: 'Mutual fund due diligence, fixed-income credit screening, and public-market strategy notes.',
-    experience: '17 years in Indian equity and debt research',
+    id: 'multi-platform',
+    title: 'Multi-platform presence',
+    description:
+      'Accessible across both web and mobile platforms so you stay connected to your financial portfolio anywhere.',
   },
   {
-    name: 'Siddharth Menon',
-    title: 'Director, Global India and NRI Desk',
-    focus: 'Cross-border portfolios, FEMA documentation coordination, and GIFT City avenues.',
-    experience: '15 years across Mumbai, Singapore, and London private client desks',
+    id: 'updates',
+    title: 'Real-time updates',
+    description:
+      'Timely portfolio updates keeping you informed on the status and performance of every active scheme.',
   },
   {
-    name: 'Ananya Chatterjee',
-    title: 'Head of Estate and Risk Continuity',
-    focus: 'Private family trusts, succession coordination, and balance-sheet risk review.',
-    experience: '14 years in wealth structuring and fiduciary advisory',
+    id: 'insights',
+    title: 'Guided insights',
+    description:
+      'Handholding through reports and analysis with clear explanations and practical steps to optimize your strategy.',
+  },
+  {
+    id: 'trust',
+    title: 'Transparency and trust',
+    description:
+      'Open processes built on trust, integrity, and long-term support across every stage of your financial journey.',
   },
 ];
 
-export const hubCities = [
-  { city: 'Gurugram', role: 'Headquarters' },
-  { city: 'Mumbai', role: 'Western hub' },
-  { city: 'Bengaluru', role: 'Southern hub' },
-  { city: 'Chennai', role: 'Advisory desk' },
-  { city: 'Hyderabad', role: 'Advisory desk' },
-  { city: 'Kolkata', role: 'Eastern hub' },
-  { city: 'Ahmedabad', role: 'GIFT City desk' },
-  { city: 'Pune', role: 'Advisory desk' },
+export const whyChooseUs = [
+  {
+    title: 'User-friendly interface',
+    description: 'Clean navigation and fast access to essential investment and insurance details.',
+  },
+  {
+    title: 'Dedicated support',
+    description: 'Responsive guidance whenever you need clarity before making a financial decision.',
+  },
+  {
+    title: 'Secure access',
+    description: 'Robust data protection and private account access across web and mobile.',
+  },
+  {
+    title: 'Continuous improvement',
+    description: 'Technology and reporting upgraded steadily around client feedback and industry practices.',
+  },
+];
+
+export const partnerFacts = [
+  { label: 'Channel partner', value: 'Prudent FundzBazar' },
+  { label: 'Pan-India presence', value: '34 states, 600+ cities' },
+  { label: 'AMFI distributor', value: 'ARN-179417' },
+  { label: 'Prudent registrations', value: 'ARN-9992 / INZ000293634' },
 ];

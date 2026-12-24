@@ -1,5 +1,16 @@
-import { ArrowRight } from 'lucide-react';
+import {
+  ArrowRight,
+  Briefcase,
+  Mail,
+  Phone,
+  PieChart,
+  Receipt,
+  ShieldCheck,
+  Sunset,
+  Wallet,
+} from 'lucide-react';
 import { HeroAtmosphere } from '../../shared/ui/ArchitecturalVisual';
+import { siteConfig } from '../../shared/config/siteConfig';
 import type { SectionId } from '../../shared/types/routes';
 import { notifications } from '../notifications';
 
@@ -9,13 +20,44 @@ interface HomePageProps {
 
 const latestNotices = notifications.slice(0, 4);
 
-const sectorExposure = [
-  { name: 'Financial services', weight: 32.4 },
-  { name: 'Information technology', weight: 16.8 },
-  { name: 'Energy and infrastructure', weight: 14.2 },
-  { name: 'Healthcare and pharma', weight: 11.6 },
-  { name: 'Consumer and automotive', weight: 10.5 },
-  { name: 'Cash, gold and others', weight: 14.5 },
+const coreServices = [
+  {
+    name: 'Investment portfolio',
+    desc: 'Risk profiling, regulated products, and asset allocation built around your goals.',
+    Icon: Wallet,
+  },
+  {
+    name: 'Tax optimization',
+    desc: 'Year-round tax planning across investments, insurance, loans, and retirement.',
+    Icon: Receipt,
+  },
+  {
+    name: 'Insurance portfolio',
+    desc: 'Protect family, health, and assets with independent policy and claim guidance.',
+    Icon: ShieldCheck,
+  },
+  {
+    name: 'Mutual funds',
+    desc: 'Equity, debt, hybrid, and multi-asset funds executed seamlessly via FundzBazar.',
+    Icon: PieChart,
+  },
+  {
+    name: 'Wealth basket',
+    desc: 'Multi-asset allocation across equity, debt, property, gold, PMS, and AIFs.',
+    Icon: Briefcase,
+  },
+  {
+    name: 'Retirement planning',
+    desc: 'Disciplined corpus building tailored to the lifestyle you picture after work.',
+    Icon: Sunset,
+  },
+];
+
+const firmFacts = [
+  { label: 'Incorporated', value: '2021' },
+  { label: 'Clients served', value: '500+' },
+  { label: 'Founder experience', value: '12+ yrs' },
+  { label: 'FundzBazar reach', value: '600+ cities' },
 ];
 
 export function HomePage({ onNavigate }: HomePageProps) {
@@ -30,108 +72,165 @@ export function HomePage({ onNavigate }: HomePageProps) {
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
         <div className="mx-auto max-w-[980px] text-center">
           <h1 className="type-hero hero-rise">
-            Quiet clarity for Indian wealth and finance.
+            Right product for your wealth and risk profile.
           </h1>
           <p className="hero-rise-delay mx-auto mt-6 type-body prose-measure" style={{ color: 'var(--ink-on-dark-muted)' }}>
-            Structured product guides, India regulatory notifications, and interactive planning tools in one modular, read-only hub.
+            Helping you grow your wealth beyond banking with mutual funds, insurance, bonds, FDs, Smallcase, and goal planning powered by FundzBazar.
           </p>
-          <div className="hero-rise-delay mt-9 flex justify-center">
+          <div className="hero-rise-delay mt-9 flex flex-wrap justify-center gap-4">
             <button type="button" onClick={() => onNavigate('products')} className="btn-primary-light">
               Explore products
               <ArrowRight size={18} strokeWidth={2} />
             </button>
           </div>
+          <div
+            className="hero-rise-delay mt-6 flex flex-wrap justify-center gap-6 type-sm tabular-nums"
+            style={{ color: 'var(--ink-on-dark-muted)' }}
+          >
+            <a href={siteConfig.phoneHref} className="inline-flex items-center gap-1.5 hover:text-white transition-colors duration-150">
+              <Phone size={14} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
+              {siteConfig.phone}
+            </a>
+            <a href={`mailto:${siteConfig.contactEmail}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors duration-150">
+              <Mail size={14} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
+              {siteConfig.contactEmail}
+            </a>
+          </div>
         </div>
 
-        {/* 12-column modern modular bento stage: Dispatch (7) + Sector Exposure Matrix (5) */}
-        <div className="hero-rise-delay mt-16 sm:mt-20 grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* 12-column modern modular bento stage: 6 Core Services (7) + Dispatch & Firm Snapshot (5) */}
+        <div className="hero-rise-delay mt-14 sm:mt-16 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div
             className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between"
             style={{ backgroundColor: 'rgba(20, 50, 40, 0.92)', border: '1px solid var(--border-dark)' }}
           >
             <div
-              className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between pb-4"
+              className="flex items-baseline justify-between gap-4 pb-4"
               style={{ borderBottom: '1px solid var(--border-dark)' }}
             >
               <h2 className="type-body font-bold" style={{ color: 'var(--ink-on-dark)' }}>
-                India and finance dispatch
+                Core services
               </h2>
               <a
-                href="#notifications"
+                href="#products"
                 onClick={(e) => {
                   e.preventDefault();
-                  onNavigate('notifications');
+                  onNavigate('products');
                 }}
                 className="type-sm font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-white"
                 style={{ color: 'var(--accent-brass)' }}
               >
-                All updates
+                All products
                 <ArrowRight size={14} strokeWidth={2} />
               </a>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-              {latestNotices.map((item) => (
-                <article key={item.id} className="py-5 flex flex-col justify-between" style={{ borderBottom: '1px solid var(--border-dark)' }}>
+            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
+              {coreServices.map(({ name, desc, Icon }) => (
+                <article
+                  key={name}
+                  className="py-5 flex items-start gap-3.5"
+                  style={{ borderBottom: '1px solid var(--border-dark)' }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
+                    style={{
+                      backgroundColor: 'rgba(200, 168, 102, 0.14)',
+                      border: '1px solid rgba(200, 168, 102, 0.35)',
+                      color: 'var(--accent-brass)',
+                      borderRadius: '2px',
+                    }}
+                  >
+                    <Icon size={18} strokeWidth={1.75} />
+                  </span>
                   <div>
-                    <p className="type-sm tabular-nums" style={{ color: 'var(--accent-brass)' }}>
-                      {item.date} · {item.authority}
-                    </p>
-                    <h3 className="mt-1.5 type-body font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
-                      <a
-                        href="#notifications"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          onNavigate('notifications');
-                        }}
-                        className="hover:underline"
-                      >
-                        {item.title}
-                      </a>
+                    <h3 className="type-body font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
+                      {name}
                     </h3>
+                    <p className="mt-1 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
+                      {desc}
+                    </p>
                   </div>
-                  <p className="mt-2 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
-                    {item.impactArea}
-                  </p>
                 </article>
               ))}
             </div>
           </div>
 
-          <div
-            className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between"
-            style={{ backgroundColor: 'rgba(12, 33, 26, 0.94)', border: '1px solid var(--border-dark)' }}
-          >
-            <div>
-              <div className="flex items-baseline justify-between gap-4 pb-4" style={{ borderBottom: '1px solid var(--border-dark)' }}>
-                <h2 className="type-body font-bold" style={{ color: 'var(--ink-on-dark)' }}>
-                  Illustrative sector exposure matrix
-                </h2>
-                <span className="type-sm tabular-nums" style={{ color: 'var(--ink-on-dark-muted)' }}>
-                  100% model
-                </span>
-              </div>
-
-              <div className="mt-6 flex flex-col gap-4">
-                {sectorExposure.map((sector) => (
-                  <div key={sector.name}>
-                    <div className="flex items-baseline justify-between gap-3 type-sm">
-                      <span style={{ color: 'var(--ink-on-dark)' }}>{sector.name}</span>
-                      <span className="font-semibold tabular-nums" style={{ color: 'var(--accent-brass)' }}>
-                        {sector.weight.toFixed(1)}%
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-1.5 w-full" style={{ backgroundColor: 'rgba(244,246,243,0.1)' }}>
-                      <div className="h-full" style={{ width: `${sector.weight}%`, backgroundColor: 'var(--accent-brass)' }} />
-                    </div>
+          <div className="lg:col-span-5 flex flex-col gap-4">
+            <div
+              className="p-6 sm:p-8"
+              style={{ backgroundColor: 'rgba(12, 33, 26, 0.94)', border: '1px solid var(--border-dark)' }}
+            >
+              <div className="grid grid-cols-2 gap-6">
+                {firmFacts.map((fact) => (
+                  <div key={fact.label}>
+                    <p className="type-heading tabular-nums" style={{ color: 'var(--accent-brass)' }}>
+                      {fact.value}
+                    </p>
+                    <p className="mt-1 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
+                      {fact.label}
+                    </p>
                   </div>
                 ))}
               </div>
+              <p
+                className="mt-5 pt-4 type-sm tabular-nums"
+                style={{ borderTop: '1px solid var(--border-dark)', color: 'var(--ink-on-dark-muted)' }}
+              >
+                {siteConfig.founderName} · {siteConfig.arn}
+              </p>
             </div>
 
-            <p className="mt-6 pt-4 type-sm" style={{ borderTop: '1px solid var(--border-dark)', color: 'var(--ink-on-dark-muted)' }}>
-              Reference Indian equity allocation template used for reading and rebalancing context.
-            </p>
+            <div
+              className="flex-1 p-6 sm:p-8 flex flex-col justify-between"
+              style={{ backgroundColor: 'rgba(12, 33, 26, 0.94)', border: '1px solid var(--border-dark)' }}
+            >
+              <div>
+                <div
+                  className="flex items-baseline justify-between gap-4 pb-3"
+                  style={{ borderBottom: '1px solid var(--border-dark)' }}
+                >
+                  <h2 className="type-body font-bold" style={{ color: 'var(--ink-on-dark)' }}>
+                    India and finance dispatch
+                  </h2>
+                  <a
+                    href="#notifications"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onNavigate('notifications');
+                    }}
+                    className="type-sm font-semibold inline-flex items-center gap-1 transition-colors duration-150 hover:text-white"
+                    style={{ color: 'var(--accent-brass)' }}
+                  >
+                    View all
+                    <ArrowRight size={14} strokeWidth={2} />
+                  </a>
+                </div>
+
+                <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border-dark)' }}>
+                  {latestNotices.slice(0, 3).map((item) => (
+                    <a
+                      key={item.id}
+                      href="#notifications"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate('notifications');
+                      }}
+                      className="py-3.5 block group"
+                      style={{ borderColor: 'var(--border-dark)' }}
+                    >
+                      <p className="type-sm tabular-nums" style={{ color: 'var(--accent-brass)' }}>
+                        {item.date} · {item.authority}
+                      </p>
+                      <p className="mt-0.5 type-sm font-semibold group-hover:underline" style={{ color: 'var(--ink-on-dark)' }}>
+                        {item.title}
+                      </p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -1,13 +1,27 @@
 import { useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import {
+  CheckCircle2,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Mail,
+  MapPin,
+  Phone,
+} from 'lucide-react';
 import { siteConfig } from '../../shared/config/siteConfig';
 import { offices } from './data';
+
+const socialIcons = {
+  Facebook,
+  Instagram,
+  LinkedIn: Linkedin,
+};
 
 export function ContactPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('General product inquiry');
-  const [city, setCity] = useState('Gurugram');
+  const [mobile, setMobile] = useState('');
+  const [topic, setTopic] = useState('Mutual funds and SIP');
   const [message, setMessage] = useState('');
   const [submitted, setSubmitted] = useState(false);
 
@@ -22,25 +36,58 @@ export function ContactPage() {
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
           <div className="lg:col-span-5">
             <h2 className="type-heading" style={{ color: 'var(--ink)' }}>
-              Contact our advisory desks
+              Get in touch with us
             </h2>
             <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-              Reach out with questions about product references, family office mandates, or NRI/global desk guidelines. In this read-only build, submitting the form shows an instant on-screen confirmation without sending external email.
+              Reach Komal Sharma directly for mutual funds, insurance reviews, fixed deposits, bonds, PMS/AIF, Smallcase, or goal-based financial planning. In this read-only build, submitting logs an instant on-screen confirmation.
             </p>
 
-            <div className="mt-8 pt-6 flex flex-col gap-3 type-body" style={{ borderTop: '1px solid var(--border)' }}>
-              <p>
-                <span className="font-semibold">General desk:</span>{' '}
-                <span style={{ color: 'var(--ink-muted)' }}>{siteConfig.contactEmail}</span>
-              </p>
-              <p>
-                <span className="font-semibold">Global and NRI desk:</span>{' '}
-                <span style={{ color: 'var(--ink-muted)' }}>{siteConfig.nriEmail}</span>
-              </p>
-              <p className="tabular-nums">
-                <span className="font-semibold">Telephone:</span>{' '}
-                <span style={{ color: 'var(--ink-muted)' }}>{siteConfig.phone}</span>
-              </p>
+            <div className="mt-8 pt-6 flex flex-col gap-4 type-body" style={{ borderTop: '1px solid var(--border)' }}>
+              <div className="flex items-start gap-3">
+                <MapPin size={18} strokeWidth={1.75} className="mt-1 shrink-0" style={{ color: 'var(--accent)' }} />
+                <span style={{ color: 'var(--ink-muted)' }}>{siteConfig.headquarters}</span>
+              </div>
+              <a
+                href={siteConfig.phoneHref}
+                className="flex items-center gap-3 tabular-nums hover:underline"
+                style={{ color: 'var(--ink)' }}
+              >
+                <Phone size={18} strokeWidth={1.75} className="shrink-0" style={{ color: 'var(--accent)' }} />
+                <span>{siteConfig.phone}</span>
+              </a>
+              <a
+                href={`mailto:${siteConfig.contactEmail}`}
+                className="flex items-center gap-3 hover:underline"
+                style={{ color: 'var(--ink)' }}
+              >
+                <Mail size={18} strokeWidth={1.75} className="shrink-0" style={{ color: 'var(--accent)' }} />
+                <span>{siteConfig.contactEmail}</span>
+              </a>
+            </div>
+
+            <div className="mt-7 flex items-center gap-3">
+              {siteConfig.socials.map((social) => {
+                const Icon = socialIcons[social.label as keyof typeof socialIcons];
+                return (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social.label}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 type-sm font-semibold transition-[border-color,color] duration-150"
+                    style={{
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--ink)',
+                      borderRadius: '2px',
+                    }}
+                  >
+                    <Icon size={15} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
+                    <span>{social.label}</span>
+                  </a>
+                );
+              })}
             </div>
           </div>
 
@@ -49,11 +96,11 @@ export function ContactPage() {
               {submitted ? (
                 <div className="py-6">
                   <CheckCircle2 size={28} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
-                  <h2 className="mt-4 type-heading" style={{ color: 'var(--ink)' }}>
+                  <h3 className="mt-4 type-heading" style={{ color: 'var(--ink)' }}>
                     Inquiry logged locally
-                  </h2>
+                  </h3>
                   <p className="mt-3 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-                    Thank you, {name}. Your {topic.toLowerCase()} for our {city} desk is captured in this prototype session. Connect a backend API or email endpoint later to route live submissions.
+                    Thank you, {name}. Your {topic.toLowerCase()} inquiry is captured in this session. You can also call {siteConfig.phone} or email {siteConfig.contactEmail}.
                   </p>
                   <button
                     type="button"
@@ -61,6 +108,7 @@ export function ContactPage() {
                       setSubmitted(false);
                       setName('');
                       setEmail('');
+                      setMobile('');
                       setMessage('');
                     }}
                     className="btn-primary mt-6"
@@ -73,7 +121,7 @@ export function ContactPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
                       <label htmlFor="contact-name" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
-                        Full name
+                        Your name
                       </label>
                       <input
                         id="contact-name"
@@ -81,14 +129,14 @@ export function ContactPage() {
                         required
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder="Aarav Mehta"
+                        placeholder="Full name"
                         className="w-full px-3.5 py-2.5 type-body"
                         style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '2px' }}
                       />
                     </div>
                     <div>
                       <label htmlFor="contact-email" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
-                        Email address
+                        Your email
                       </label>
                       <input
                         id="contact-email"
@@ -96,7 +144,7 @@ export function ContactPage() {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="name@domain.com"
+                        placeholder="Enter email"
                         className="w-full px-3.5 py-2.5 type-body"
                         style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '2px' }}
                       />
@@ -105,8 +153,23 @@ export function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     <div>
+                      <label htmlFor="contact-mobile" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
+                        Your mobile number
+                      </label>
+                      <input
+                        id="contact-mobile"
+                        type="tel"
+                        required
+                        value={mobile}
+                        onChange={(e) => setMobile(e.target.value)}
+                        placeholder="10-digit mobile number"
+                        className="w-full px-3.5 py-2.5 type-body tabular-nums"
+                        style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '2px' }}
+                      />
+                    </div>
+                    <div>
                       <label htmlFor="contact-topic" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
-                        Topic
+                        Inquiry topic
                       </label>
                       <select
                         id="contact-topic"
@@ -115,34 +178,19 @@ export function ContactPage() {
                         className="w-full px-3.5 py-2.5 type-body cursor-pointer"
                         style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '2px' }}
                       >
-                        <option>General product inquiry</option>
-                        <option>Multi-family office overview</option>
-                        <option>Mutual funds and SIP planning</option>
-                        <option>Global and NRI desk</option>
-                        <option>India finance notifications feed</option>
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="contact-city" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
-                        Preferred office
-                      </label>
-                      <select
-                        id="contact-city"
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className="w-full px-3.5 py-2.5 type-body cursor-pointer"
-                        style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '2px' }}
-                      >
-                        {offices.map((o) => (
-                          <option key={o.city}>{o.city}</option>
-                        ))}
+                        <option>Mutual funds and SIP</option>
+                        <option>Insurance review</option>
+                        <option>Fixed deposits, bonds and LiquiLoans</option>
+                        <option>PMS, AIF and Smallcase</option>
+                        <option>Tax optimization and financial planning</option>
+                        <option>Global and NRI inquiry</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
                     <label htmlFor="contact-message" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
-                      Message
+                      Your message
                     </label>
                     <textarea
                       id="contact-message"
@@ -150,7 +198,7 @@ export function ContactPage() {
                       required
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Share the products, goals, or regulatory topic you want to explore."
+                      placeholder="Share your financial goal or product question."
                       className="w-full px-3.5 py-2.5 type-body resize-y"
                       style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '2px' }}
                     />
@@ -166,16 +214,16 @@ export function ContactPage() {
         </div>
 
         <section className="mt-20">
-          <h2 className="type-heading" style={{ color: 'var(--ink)' }}>
-            Regional offices across India
-          </h2>
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8" style={{ borderTop: '1px solid var(--border)' }}>
+          <h3 className="type-heading" style={{ color: 'var(--ink)' }}>
+            Office and platform partner details
+          </h3>
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10" style={{ borderTop: '1px solid var(--border)' }}>
             {offices.map((office) => (
-              <address key={office.city} className="py-7 not-italic flex flex-col justify-between" style={{ borderBottom: '1px solid var(--border)' }}>
+              <address key={office.city} className="py-8 not-italic flex flex-col justify-between" style={{ borderBottom: '1px solid var(--border)' }}>
                 <div>
                   <p className="type-body font-bold" style={{ color: 'var(--ink)' }}>{office.city}</p>
                   <p className="type-sm font-medium mt-0.5" style={{ color: 'var(--accent)' }}>{office.role}</p>
-                  <p className="mt-3 type-sm" style={{ color: 'var(--ink-muted)' }}>{office.address}</p>
+                  <p className="mt-3 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>{office.address}</p>
                 </div>
                 <p className="mt-4 type-sm tabular-nums" style={{ color: 'var(--ink)' }}>
                   {office.phone}

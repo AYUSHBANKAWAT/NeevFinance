@@ -1,4 +1,15 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import {
+  ArrowUpRight,
+  GraduationCap,
+  Heart,
+  Home,
+  Plane,
+  Repeat,
+  Sunset,
+  TrendingUp,
+  type LucideIcon,
+} from 'lucide-react';
 import { formatINR } from '../../shared/utils/format';
 import {
   computeRetirement,
@@ -10,11 +21,18 @@ import {
 
 type CalcMode = 'sip' | 'stepup' | 'swp' | 'retirement';
 
-const modes: { id: CalcMode; label: string }[] = [
-  { id: 'sip', label: 'SIP' },
-  { id: 'stepup', label: 'Step-up SIP' },
-  { id: 'swp', label: 'SWP' },
-  { id: 'retirement', label: 'Retirement' },
+const modes: { id: CalcMode; label: string; Icon: LucideIcon }[] = [
+  { id: 'sip', label: 'SIP wealth creation', Icon: TrendingUp },
+  { id: 'stepup', label: 'Step-up SIP', Icon: ArrowUpRight },
+  { id: 'swp', label: 'SWP income', Icon: Repeat },
+  { id: 'retirement', label: 'Retirement plan', Icon: Sunset },
+];
+
+const goalPresets = [
+  { label: 'Child education', monthly: 20000, rate: 12, years: 15, Icon: GraduationCap },
+  { label: 'Child wedding', monthly: 15000, rate: 11, years: 18, Icon: Heart },
+  { label: 'Dream home', monthly: 50000, rate: 12, years: 10, Icon: Home },
+  { label: 'Dream vacation', monthly: 10000, rate: 9, years: 4, Icon: Plane },
 ];
 
 interface SliderRowProps {
@@ -151,6 +169,7 @@ function GrowthChart({
 
 export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) {
   const [mode, setMode] = useState<CalcMode>('sip');
+  const [activePreset, setActivePreset] = useState<string | null>(null);
   const [monthly, setMonthly] = useState(25000);
   const [rate, setRate] = useState(12);
   const [years, setYears] = useState(15);
@@ -164,6 +183,14 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
   const [monthlyExpense, setMonthlyExpense] = useState(100000);
   const [inflation, setInflation] = useState(6);
 
+  const applyPreset = (preset: (typeof goalPresets)[number]) => {
+    setMode('sip');
+    setMonthly(preset.monthly);
+    setRate(preset.rate);
+    setYears(preset.years);
+    setActivePreset(preset.label);
+  };
+
   const calculation = useMemo(() => {
     if (mode === 'sip') {
       const res = computeSip(monthly, rate, years);
@@ -171,7 +198,7 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
         points: res.points,
         primaryLabel: 'Projected value',
         secondaryLabel: 'Total invested',
-        headlineLabel: 'Estimated corpus',
+        headlineLabel: activePreset ? `Estimated ${activePreset.toLowerCase()} corpus` : 'Estimated corpus',
         headlineValue: formatINR(res.finalValue),
         metricA: { label: 'Amount invested', value: formatINR(res.metricA) },
         metricB: { label: 'Estimated gains', value: formatINR(res.metricB) },
@@ -218,7 +245,7 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
       metricB: { label: 'Indicative monthly SIP', value: formatINR(res.metricB) },
       note: `Projects ${res.horizonYears} years to retirement using a 25x annual-expense corpus rule adjusted for ${inflation}% inflation.`,
     };
-  }, [mode, monthly, rate, years, stepUp, corpus, withdrawal, swpRate, swpYears, currentAge, retireAge, monthlyExpense, inflation]);
+  }, [mode, activePreset, monthly, rate, years, stepUp, corpus, withdrawal, swpRate, swpYears, currentAge, retireAge, monthlyExpense, inflation]);
 
   const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -226,14 +253,17 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
       const nextIdx =
         e.key === 'ArrowRight' ? (idx + 1) % modes.length : (idx - 1 + modes.length) % modes.length;
       setMode(modes[nextIdx].id);
+      setActivePreset(null);
       document.getElementById(`calc-tab-${modes[nextIdx].id}`)?.focus();
     } else if (e.key === 'Home') {
       e.preventDefault();
       setMode(modes[0].id);
+      setActivePreset(null);
       document.getElementById(`calc-tab-${modes[0].id}`)?.focus();
     } else if (e.key === 'End') {
       e.preventDefault();
       setMode(modes[modes.length - 1].id);
+      setActivePreset(null);
       document.getElementById(`calc-tab-${modes[modes.length - 1].id}`)?.focus();
     }
   };
@@ -244,27 +274,64 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
       className={compact ? 'p-6 sm:p-8' : 'p-6 sm:p-10'}
     >
       <div role="tablist" aria-label="Calculator type" className="tablist-scroller">
-        {modes.map((item, idx) => (
+        {modes.map(({ id, label, Icon }, idx) => (
           <button
-            key={item.id}
-            id={`calc-tab-${item.id}`}
+            key={id}
+            id={`calc-tab-${id}`}
             type="button"
             role="tab"
-            aria-selected={mode === item.id}
-            tabIndex={mode === item.id ? 0 : -1}
-            onClick={() => setMode(item.id)}
+            aria-selected={mode === id}
+            tabIndex={mode === id ? 0 : -1}
+            onClick={() => {
+              setMode(id);
+              setActivePreset(null);
+            }}
             onKeyDown={(e) => handleTabKeyDown(e, idx)}
-            className="tab-btn"
+            className="tab-btn inline-flex items-center gap-2"
           >
-            {item.label}
+            <Icon size={16} strokeWidth={1.75} />
+            {label}
           </button>
         ))}
+      </div>
+
+      {/* Goal presets inspired by Neev Wealth Creators calculators (correct matching icons) */}
+      <div
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-6 pb-2"
+        aria-label="Goal quick presets"
+      >
+        {goalPresets.map((preset) => {
+          const isSelected = activePreset === preset.label && mode === 'sip';
+          const Icon = preset.Icon;
+          return (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => applyPreset(preset)}
+              aria-pressed={isSelected}
+              className="flex items-center gap-2.5 px-3.5 py-2.5 text-left type-sm font-semibold cursor-pointer transition-[border-color,background-color,color] duration-150"
+              style={{
+                backgroundColor: isSelected ? 'var(--surface-ink)' : 'var(--bg)',
+                color: isSelected ? 'var(--ink-on-dark)' : 'var(--ink)',
+                border: isSelected ? '1px solid var(--surface-ink)' : '1px solid var(--border)',
+                borderRadius: '2px',
+              }}
+            >
+              <Icon
+                size={16}
+                strokeWidth={1.75}
+                style={{ color: isSelected ? 'var(--accent-brass)' : 'var(--accent)' }}
+              />
+              <span>{preset.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       <div
         role="tabpanel"
         aria-labelledby={`calc-tab-${mode}`}
-        className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-12"
+        className="mt-6 grid grid-cols-1 gap-10 lg:grid-cols-12"
       >
         <div className="lg:col-span-5 flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
           {(mode === 'sip' || mode === 'stepup') && (

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from 'lucide-react';
 import { siteConfig } from '../config/siteConfig';
 import type { SectionId } from '../types/routes';
 
@@ -17,6 +17,12 @@ const primaryNav: { id: SectionId; label: string }[] = [
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
+
+const socialIcons = {
+  Facebook,
+  Instagram,
+  LinkedIn: Linkedin,
+};
 
 export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
   const [scrolled, setScrolled] = useState(false);
@@ -47,14 +53,32 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
             aria-label={`${siteConfig.brandName} back to top`}
           >
-            <span
+            {/* Geometric rising-N mark inspired by Neev Wealth Creators */}
+            <svg
               aria-hidden="true"
-              className="inline-block h-2.5 w-2.5 shrink-0"
-              style={{ backgroundColor: isTransparent ? 'var(--accent-brass)' : 'var(--accent)' }}
-            />
+              width="26"
+              height="26"
+              viewBox="0 0 28 28"
+              fill="none"
+              className="shrink-0"
+            >
+              <rect
+                width="28"
+                height="28"
+                rx="3"
+                fill={isTransparent ? '#143228' : '#0c211a'}
+              />
+              <path
+                d="M7 20V9.5L17.5 18.5V8M17.5 8L21 11.5M17.5 8L14 11.5"
+                stroke={isTransparent ? '#c8a866' : '#f4f6f3'}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
             <span
               style={{
-                fontSize: '1.25rem',
+                fontSize: '1.15rem',
                 fontWeight: 800,
                 letterSpacing: '-0.03em',
                 lineHeight: 1,
@@ -92,7 +116,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                   !isTransparent && activeSection === 'portal' ? 'var(--surface-subtle)' : 'transparent',
               }}
             >
-              Portal preview
+              Login / Portal
             </a>
 
             <button
@@ -144,7 +168,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               className="py-3.5 type-body font-semibold"
               style={{ color: 'var(--accent)', borderColor: 'var(--border)' }}
             >
-              Portal preview
+              Login / Portal
             </a>
           </div>
         </nav>
@@ -156,25 +180,64 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
         <div className="mx-auto max-w-[1280px] px-5 py-16 sm:px-8 lg:py-20">
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <div
-                style={{
-                  fontSize: '1.35rem',
-                  fontWeight: 800,
-                  letterSpacing: '-0.03em',
-                }}
-              >
-                {siteConfig.brandName}
+              <div className="flex items-center gap-2.5">
+                <span
+                  style={{
+                    fontSize: '1.35rem',
+                    fontWeight: 800,
+                    letterSpacing: '-0.03em',
+                  }}
+                >
+                  {siteConfig.brandName}
+                </span>
               </div>
+              <p className="mt-1 type-sm" style={{ color: 'var(--accent-brass)' }}>
+                {siteConfig.tagline}
+              </p>
               <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-on-dark-muted)' }}>
-                Clear product references, Indian finance notifications, and interactive planning tools designed for discerning investors and family offices.
+                {siteConfig.mission}
               </p>
-              <p className="mt-6 type-sm tabular-nums" style={{ color: 'var(--ink-on-dark-muted)' }}>
-                {siteConfig.headquarters}
-                <br />
-                {siteConfig.phone}
-                <br />
-                {siteConfig.contactEmail}
-              </p>
+
+              <div className="mt-6 flex flex-col gap-2 type-sm tabular-nums" style={{ color: 'var(--ink-on-dark-muted)' }}>
+                <p>{siteConfig.headquarters}</p>
+                <a
+                  href={siteConfig.phoneHref}
+                  className="inline-flex items-center gap-2 w-fit transition-colors duration-150 hover:text-white"
+                >
+                  <Phone size={15} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
+                  {siteConfig.phone}
+                </a>
+                <a
+                  href={`mailto:${siteConfig.contactEmail}`}
+                  className="inline-flex items-center gap-2 w-fit transition-colors duration-150 hover:text-white"
+                >
+                  <Mail size={15} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
+                  {siteConfig.contactEmail}
+                </a>
+              </div>
+
+              <div className="mt-6 flex items-center gap-4">
+                {siteConfig.socials.map((social) => {
+                  const Icon = socialIcons[social.label as keyof typeof socialIcons];
+                  return (
+                    <a
+                      key={social.label}
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={social.label}
+                      className="inline-flex h-9 w-9 items-center justify-center transition-[color,border-color] duration-150 hover:text-white"
+                      style={{
+                        border: '1px solid var(--border-dark)',
+                        color: 'var(--ink-on-dark-muted)',
+                        borderRadius: '2px',
+                      }}
+                    >
+                      <Icon size={16} strokeWidth={1.75} />
+                    </a>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
@@ -184,9 +247,9 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                 </h3>
                 <ul className="mt-4 flex flex-col gap-2.5 list-none p-0 m-0">
                   {[
-                    { id: 'products' as SectionId, label: 'Products catalog' },
-                    { id: 'notifications' as SectionId, label: 'India notifications' },
-                    { id: 'calculators' as SectionId, label: 'Planning calculators' },
+                    { id: 'products' as SectionId, label: 'Products and services' },
+                    { id: 'notifications' as SectionId, label: 'Updates and forms' },
+                    { id: 'calculators' as SectionId, label: 'Financial calculators' },
                     { id: 'global' as SectionId, label: 'Global and NRI desk' },
                   ].map((link) => (
                     <li key={link.id}>
@@ -209,9 +272,9 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                 </h3>
                 <ul className="mt-4 flex flex-col gap-2.5 list-none p-0 m-0">
                   {[
-                    { id: 'about' as SectionId, label: 'About and governance' },
-                    { id: 'portal' as SectionId, label: 'Portal preview' },
-                    { id: 'contact' as SectionId, label: 'Regional offices' },
+                    { id: 'about' as SectionId, label: 'About Komal Sharma' },
+                    { id: 'portal' as SectionId, label: 'Client login and preview' },
+                    { id: 'contact' as SectionId, label: 'Contact Thane office' },
                   ].map((link) => (
                     <li key={link.id}>
                       <a
@@ -224,12 +287,23 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                       </a>
                     </li>
                   ))}
+                  <li>
+                    <a
+                      href={siteConfig.fundzBazarLoginUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="type-sm transition-colors duration-150 hover:text-white"
+                      style={{ color: 'var(--ink-on-dark-muted)' }}
+                    >
+                      FundzBazar sign in
+                    </a>
+                  </li>
                 </ul>
               </div>
 
               <div className="col-span-2 sm:col-span-1">
                 <h3 className="type-sm font-semibold" style={{ color: 'var(--accent-brass)' }}>
-                  Regulatory context
+                  Registration
                 </h3>
                 <p className="mt-4 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
                   {siteConfig.regulatoryFooter}
@@ -246,7 +320,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               {siteConfig.disclaimerNote}
             </p>
             <p className="type-sm shrink-0 tabular-nums" style={{ color: 'var(--ink-on-dark-muted)' }}>
-              © 2026 {siteConfig.brandName}
+              © 2026 {siteConfig.brandName.toUpperCase()}
             </p>
           </div>
         </div>
