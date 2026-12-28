@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Bookmark, ChevronDown, ChevronUp, ExternalLink, FileDown } from 'lucide-react';
+import { envConfig } from '../../shared/config/env';
 import { investorForms } from '../../shared/config/siteConfig';
 import { notificationCategories, type FinanceNotification, type NotificationCategory } from './data';
-import { fetchNotifications } from './feedService';
+import { fetchNotifications, parseSavedIds } from './feedService';
 
 const STORAGE_KEY = 'neev-saved-notices';
 
@@ -15,8 +16,7 @@ export function NotificationsPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [savedIds, setSavedIds] = useState<string[]>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as string[]) : [];
+      return parseSavedIds(localStorage.getItem(STORAGE_KEY));
     } catch {
       return [];
     }
@@ -93,7 +93,9 @@ export function NotificationsPage() {
           <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
             Centralized read-only log of RBI monetary policy updates, SEBI circulars, Union Budget and tax checkpoints, AMFI reminders, and FEMA/NRI guidance.
             {feedSource === 'demo'
-              ? ' Showing illustrative reference entries until VITE_NOTIFICATIONS_API_URL is configured.'
+              ? envConfig.isDev
+                ? ' Showing illustrative reference entries until VITE_NOTIFICATIONS_API_URL is configured.'
+                : ' Showing reference regulatory entries.'
               : ' Connected to live feed endpoint.'}
           </p>
         </div>
@@ -277,7 +279,7 @@ export function NotificationsPage() {
                 key={form.label}
                 href={form.href}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="flex items-center justify-between gap-3 p-4 transition-[border-color,background-color] duration-150"
                 style={{
                   backgroundColor: 'var(--surface)',

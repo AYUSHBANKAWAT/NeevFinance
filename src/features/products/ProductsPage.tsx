@@ -241,7 +241,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                       <a
                         href={item.actionUrl}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="type-sm font-semibold inline-flex items-center gap-1 hover:underline"
                         style={{ color: 'var(--accent)' }}
                       >
@@ -424,7 +424,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                   <a
                     href={activeProduct.actionUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="btn-primary"
                   >
                     {activeProduct.actionLabel ?? 'Open link'}

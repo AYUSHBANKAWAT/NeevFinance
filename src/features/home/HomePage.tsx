@@ -168,7 +168,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <a
                 href="https://frm.finfinity.co.in/?utm_campaign=111000"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="font-semibold inline-flex items-center gap-1 transition-colors duration-150 hover:text-white"
                 style={{ color: 'var(--accent-brass)' }}
               >

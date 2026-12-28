@@ -1,19 +1,62 @@
 import { useState } from 'react';
-import { ExternalLink, Lock, LogOut } from 'lucide-react';
+import { ExternalLink, Eye, Lock, LogOut } from 'lucide-react';
+import { envConfig } from '../../shared/config/env';
 import { siteConfig } from '../../shared/config/siteConfig';
 import { portalAllocationData, portalHoldingsPreview, portalRecentNotices } from './data';
 
 export function PortalPage() {
-  const [signedIn, setSignedIn] = useState(false);
-  const [email, setEmail] = useState('client@neevwealthcreators.co.in');
-  const [password, setPassword] = useState('••••••••••••');
+  const [previewOpen, setPreviewOpen] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSignedIn(true);
-  };
+  if (!envConfig.enableDemoPortal) {
+    return (
+      <div className="py-20 sm:py-24">
+        <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 items-start">
+            <div className="lg:col-span-7">
+              <h2 className="type-heading" style={{ color: 'var(--ink)' }}>
+                Client portal sign in
+              </h2>
+              <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
+                Existing FundzBazar investors can sign in directly on the official partner portal to track live mutual fund, SIP, and insurance portfolios.
+              </p>
 
-  if (!signedIn) {
+              <div className="mt-7">
+                <a
+                  href={siteConfig.fundzBazarLoginUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary"
+                >
+                  FundzBazar client sign in
+                  <ExternalLink size={16} strokeWidth={2} />
+                </a>
+              </div>
+            </div>
+
+            <div
+              className="lg:col-span-5 p-6 sm:p-8"
+              style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+            >
+              <div className="flex items-center gap-2 type-body font-bold" style={{ color: 'var(--ink)' }}>
+                <Lock size={18} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
+                <span>Official partner authentication</span>
+              </div>
+              <p className="mt-3 type-sm" style={{ color: 'var(--ink-muted)' }}>
+                For your security, this site never collects portal passwords. All sign-ins happen directly on fundzbazar.com.
+              </p>
+              <ul className="mt-5 flex flex-col gap-2.5 pl-5 type-sm" style={{ color: 'var(--ink)' }}>
+                <li>Real-time mutual fund, SIP, and insurance visibility</li>
+                <li>Consolidated holdings and capital gains statements</li>
+                <li>Web and mobile access via Prudent FundzBazar</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!previewOpen) {
     return (
       <div className="py-20 sm:py-24">
         <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
@@ -23,14 +66,14 @@ export function PortalPage() {
                 Client login and dashboard preview
               </h2>
               <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-                Existing FundzBazar investors can sign in directly below to track live mutual fund and insurance portfolios. You can also open the read-only sample dashboard to preview consolidated reporting.
+                Existing FundzBazar investors can sign in directly below to track live mutual fund and insurance portfolios. In development mode, you can also open the read-only sample dashboard to preview consolidated reporting.
               </p>
 
               <div className="mt-7">
                 <a
                   href={siteConfig.fundzBazarLoginUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="btn-primary"
                 >
                   FundzBazar client sign in
@@ -46,65 +89,39 @@ export function PortalPage() {
             </div>
 
             <div className="lg:col-span-5 lg:col-start-8">
-              <form
-                onSubmit={handleSubmit}
+              <div
                 className="p-6 sm:p-8"
                 style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
               >
-                <div className="flex items-center gap-2 type-body font-bold" style={{ color: 'var(--ink)' }}>
-                  <Lock size={18} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
-                  <span>Read-only demo preview</span>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 type-body font-bold" style={{ color: 'var(--ink)' }}>
+                    <Eye size={18} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
+                    <span>Read-only demo preview</span>
+                  </div>
+                  <span
+                    className="type-sm font-semibold px-2 py-0.5"
+                    style={{
+                      backgroundColor: 'var(--surface-subtle)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--accent)',
+                      borderRadius: '2px',
+                    }}
+                  >
+                    DEV
+                  </span>
                 </div>
-                <p className="mt-2 type-sm" style={{ color: 'var(--ink-muted)' }}>
-                  Submit the pre-filled form to inspect a sample reporting dashboard. No real credentials are sent.
+                <p className="mt-3 type-sm" style={{ color: 'var(--ink-muted)' }}>
+                  Inspect an illustrative family office reporting dashboard using sample data. No login or credentials are collected.
                 </p>
 
-                <div className="mt-6 flex flex-col gap-4">
-                  <div>
-                    <label htmlFor="portal-email" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
-                      Registered email
-                    </label>
-                    <input
-                      id="portal-email"
-                      type="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className="w-full px-3.5 py-2.5 type-body"
-                      style={{
-                        backgroundColor: 'var(--bg)',
-                        border: '1px solid var(--border)',
-                        color: 'var(--ink)',
-                        borderRadius: '2px',
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="portal-password" className="block type-sm font-semibold mb-1.5" style={{ color: 'var(--ink)' }}>
-                      Access code
-                    </label>
-                    <input
-                      id="portal-password"
-                      type="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      className="w-full px-3.5 py-2.5 type-body"
-                      style={{
-                        backgroundColor: 'var(--bg)',
-                        border: '1px solid var(--border)',
-                        color: 'var(--ink)',
-                        borderRadius: '2px',
-                      }}
-                    />
-                  </div>
-
-                  <button type="submit" className="btn-primary mt-2 w-full">
-                    Open illustrative dashboard
-                  </button>
-                </div>
-              </form>
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(true)}
+                  className="btn-primary mt-6 w-full"
+                >
+                  Open illustrative dashboard
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -124,12 +141,12 @@ export function PortalPage() {
               Sample family office portfolio
             </h2>
             <p className="mt-2 type-sm tabular-nums" style={{ color: 'var(--ink-muted)' }}>
-              Read-only illustration · Account reference DEMO-NWC-2026 · Viewing as {email}
+              Read-only illustration · Account reference DEMO-NWC-2026
             </p>
           </div>
           <button
             type="button"
-            onClick={() => setSignedIn(false)}
+            onClick={() => setPreviewOpen(false)}
             className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 type-sm font-semibold cursor-pointer"
             style={{
               backgroundColor: 'var(--surface)',

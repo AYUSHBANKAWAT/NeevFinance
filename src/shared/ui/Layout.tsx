@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from 'lucide-react';
+import { envConfig } from '../config/env';
 import { siteConfig } from '../config/siteConfig';
 import type { SectionId } from '../types/routes';
 
@@ -103,6 +104,19 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
           </nav>
 
           <div className="flex shrink-0 items-center gap-3">
+            {envConfig.enableDevBanner && (
+              <span
+                className="inline-flex items-center px-2 py-0.5 text-xs font-bold tracking-wider uppercase"
+                style={{
+                  backgroundColor: 'rgba(200, 168, 102, 0.2)',
+                  border: '1px solid var(--accent-brass)',
+                  color: isTransparent ? 'var(--accent-brass)' : 'var(--accent)',
+                  borderRadius: '2px',
+                }}
+              >
+                DEV
+              </span>
+            )}
             <a
               href="#portal"
               onClick={(e) => handleNavClick(e, 'portal')}
@@ -224,7 +238,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                       key={social.label}
                       href={social.href}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       aria-label={social.label}
                       className="inline-flex h-9 w-9 items-center justify-center transition-[color,border-color] duration-150 hover:text-white"
                       style={{
@@ -291,7 +305,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                     <a
                       href={siteConfig.fundzBazarLoginUrl}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="type-sm transition-colors duration-150 hover:text-white"
                       style={{ color: 'var(--ink-on-dark-muted)' }}
                     >

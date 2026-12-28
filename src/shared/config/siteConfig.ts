@@ -18,7 +18,7 @@ export const siteConfig = {
     },
     {
       label: 'Instagram',
-      href: 'https://www.instagram.com/neev_wealthcreators/?igsh=Y3FkZTU4cmJ5cDI0',
+      href: 'https://www.instagram.com/neev_wealthcreators/',
     },
     {
       label: 'LinkedIn',

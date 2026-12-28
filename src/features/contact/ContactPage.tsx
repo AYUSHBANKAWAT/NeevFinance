@@ -73,7 +73,7 @@ export function ContactPage() {
                     key={social.label}
                     href={social.href}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     aria-label={social.label}
                     className="inline-flex items-center gap-2 px-3.5 py-2 type-sm font-semibold transition-[border-color,color] duration-150"
                     style={{
@@ -127,6 +127,8 @@ export function ContactPage() {
                         id="contact-name"
                         type="text"
                         required
+                        maxLength={100}
+                        autoComplete="name"
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Full name"
@@ -142,6 +144,8 @@ export function ContactPage() {
                         id="contact-email"
                         type="email"
                         required
+                        maxLength={150}
+                        autoComplete="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="Enter email"
@@ -160,6 +164,11 @@ export function ContactPage() {
                         id="contact-mobile"
                         type="tel"
                         required
+                        inputMode="tel"
+                        maxLength={15}
+                        pattern="[+0-9\s\-]{10,15}"
+                        title="Enter a valid 10 to 15 digit phone number"
+                        autoComplete="tel"
                         value={mobile}
                         onChange={(e) => setMobile(e.target.value)}
                         placeholder="10-digit mobile number"
@@ -196,6 +205,7 @@ export function ContactPage() {
                       id="contact-message"
                       rows={4}
                       required
+                      maxLength={2000}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Share your financial goal or product question."

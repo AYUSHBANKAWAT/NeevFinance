@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { envConfig } from '../config/env';
 
 interface ErrorBoundaryProps {
   moduleName: string;
@@ -17,7 +18,11 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error(`[${this.props.moduleName}] render error:`, error, info.componentStack);
+    if (envConfig.isDev) {
+      console.error(`[${this.props.moduleName}] render error:`, error, info.componentStack);
+    } else {
+      console.error(`[${this.props.moduleName}] render error`);
+    }
   }
 
   render() {
