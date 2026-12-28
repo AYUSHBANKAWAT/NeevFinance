@@ -141,10 +141,10 @@ function GrowthChart({
           return <line key={fraction} x1={padX} y1={y} x2={width - padX} y2={y} stroke="#d5ddd8" strokeWidth="1" />;
         })}
 
-        <path d={primaryArea} fill="#0f5a41" fillOpacity="0.12" />
-        <path d={primaryLine} fill="none" stroke="#0f5a41" strokeWidth="2.5" />
-        <path d={secondaryLine} fill="none" stroke="#0c211a" strokeWidth="2" strokeDasharray="4 4" />
-        <line x1={padX} y1={height - padBottom} x2={width - padX} y2={height - padBottom} stroke="#b8c7c0" strokeWidth="1" />
+        <path d={primaryArea} fill="#4e5df0" fillOpacity="0.12" />
+        <path d={primaryLine} fill="none" stroke="#4e5df0" strokeWidth="2.5" />
+        <path d={secondaryLine} fill="none" stroke="#000652" strokeWidth="2" strokeDasharray="4 4" />
+        <line x1={padX} y1={height - padBottom} x2={width - padX} y2={height - padBottom} stroke="#cbd5e1" strokeWidth="1" />
 
         {xTicks.map((tick) => {
           const idx = points.indexOf(tick);
@@ -154,7 +154,7 @@ function GrowthChart({
               x={getX(idx)}
               y={height - 10}
               textAnchor={idx === 0 ? 'start' : idx === points.length - 1 ? 'end' : 'middle'}
-              fill="#44534d"
+              fill="#304659"
               fontSize="13"
               fontFamily="Manrope, sans-serif"
             >
@@ -270,7 +270,7 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
 
   return (
     <div
-      style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border)' }}
+      style={{ backgroundColor: 'var(--surface)', border: '1.5px solid var(--border-card)', borderRadius: '12px', boxShadow: 'var(--shadow-card)' }}
       className={compact ? 'p-6 sm:p-8' : 'p-6 sm:p-10'}
     >
       <div role="tablist" aria-label="Calculator type" className="tablist-scroller">

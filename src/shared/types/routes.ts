@@ -1,5 +1,6 @@
 export type SectionId =
   | 'top'
+  | 'markets'
   | 'products'
   | 'notifications'
   | 'calculators'
@@ -12,6 +13,7 @@ export type RoutePath = SectionId;
 
 export const SECTION_ORDER: readonly SectionId[] = [
   'top',
+  'markets',
   'products',
   'notifications',
   'calculators',

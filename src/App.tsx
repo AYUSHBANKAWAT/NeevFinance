@@ -3,6 +3,7 @@ import { Layout } from './shared/ui/Layout';
 import { ErrorBoundary } from './shared/ui/ErrorBoundary';
 import { SECTION_ORDER, type SectionId } from './shared/types/routes';
 import { HomePage } from './features/home';
+import { MarketsPage } from './features/markets';
 import { ProductsPage } from './features/products';
 import { NotificationsPage } from './features/notifications';
 import { CalculatorsPage } from './features/calculators';
@@ -79,6 +80,12 @@ export function App() {
       <ErrorBoundary moduleName="Home">
         <HomePage onNavigate={scrollToSection} />
       </ErrorBoundary>
+
+      <section id="markets" style={{ backgroundColor: 'var(--surface-subtle)' }}>
+        <ErrorBoundary moduleName="Markets">
+          <MarketsPage onNavigate={scrollToSection} />
+        </ErrorBoundary>
+      </section>
 
       <section id="products" style={{ backgroundColor: 'var(--bg)' }}>
         <ErrorBoundary moduleName="Products">

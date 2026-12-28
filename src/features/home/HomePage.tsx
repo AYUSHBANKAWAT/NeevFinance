@@ -18,7 +18,7 @@ interface HomePageProps {
   onNavigate: (section: SectionId) => void;
 }
 
-const latestNotices = notifications.slice(0, 4);
+const latestNotices = notifications.slice(0, 3);
 
 const coreServices = [
   {
@@ -64,52 +64,80 @@ export function HomePage({ onNavigate }: HomePageProps) {
   return (
     <section
       id="top"
-      className="on-dark relative overflow-hidden pt-28 pb-16 sm:pt-36 sm:pb-20"
-      style={{ backgroundColor: 'var(--surface-ink)', color: 'var(--ink-on-dark)' }}
+      className="relative overflow-hidden pt-36 pb-16 sm:pt-44 sm:pb-20"
+      style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
     >
       <HeroAtmosphere />
 
       <div className="relative z-10 mx-auto max-w-[1280px] px-5 sm:px-8">
-        <div className="mx-auto max-w-[980px] text-center">
-          <h1 className="type-hero hero-rise">
-            Right product for your wealth and risk profile.
+        <div className="mx-auto max-w-[920px] text-center">
+          <span
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider rounded-full"
+            style={{
+              backgroundColor: 'rgba(78, 93, 240, 0.08)',
+              border: '1px solid rgba(78, 93, 240, 0.2)',
+              color: 'var(--accent-navy)',
+            }}
+          >
+            {siteConfig.founderCredential} · {siteConfig.arn}
+          </span>
+
+          <h1 className="mt-5 type-hero hero-rise" style={{ color: 'var(--ink)' }}>
+            Grow your wealth{' '}
+            <span className="text-sky-gradient">beyond banking</span>
           </h1>
-          <p className="hero-rise-delay mx-auto mt-6 type-body prose-measure" style={{ color: 'var(--ink-on-dark-muted)' }}>
-            Helping you grow your wealth beyond banking with mutual funds, insurance, bonds, FDs, Smallcase, and goal planning powered by FundzBazar.
+          <p className="hero-rise-delay mx-auto mt-5 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
+            Right products for your wealth and risk profile — mutual funds, insurance, bonds, FDs, PMS/AIF, Smallcase, and goal planning powered by FundzBazar.
           </p>
-          <div className="hero-rise-delay mt-9 flex flex-wrap justify-center gap-4">
-            <button type="button" onClick={() => onNavigate('products')} className="btn-primary-light">
-              Explore products
+
+          <div className="hero-rise-delay mt-8 flex flex-wrap justify-center gap-3.5">
+            <button type="button" onClick={() => onNavigate('markets')} className="btn-primary-light">
+              View market pulse
               <ArrowRight size={18} strokeWidth={2} />
             </button>
+            <button type="button" onClick={() => onNavigate('products')} className="btn-outline-navy px-5 min-h-[2.75rem]">
+              Explore products
+            </button>
           </div>
+
           <div
             className="hero-rise-delay mt-6 flex flex-wrap justify-center gap-6 type-sm tabular-nums"
-            style={{ color: 'var(--ink-on-dark-muted)' }}
+            style={{ color: 'var(--ink-muted)' }}
           >
-            <a href={siteConfig.phoneHref} className="inline-flex items-center gap-1.5 hover:text-white transition-colors duration-150">
-              <Phone size={14} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
+            <a href={siteConfig.phoneHref} className="inline-flex items-center gap-1.5 font-medium hover:text-[#0158a7] transition-colors duration-150">
+              <Phone size={14} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
               {siteConfig.phone}
             </a>
-            <a href={`mailto:${siteConfig.contactEmail}`} className="inline-flex items-center gap-1.5 hover:text-white transition-colors duration-150">
-              <Mail size={14} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
+            <a href={`mailto:${siteConfig.contactEmail}`} className="inline-flex items-center gap-1.5 font-medium hover:text-[#0158a7] transition-colors duration-150">
+              <Mail size={14} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
               {siteConfig.contactEmail}
             </a>
           </div>
         </div>
 
-        {/* 12-column modern modular bento stage: 6 Core Services (7) + Dispatch & Firm Snapshot (5) */}
-        <div className="hero-rise-delay mt-14 sm:mt-16 grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <div
-            className="lg:col-span-7 p-6 sm:p-8 flex flex-col"
-            style={{ backgroundColor: 'rgba(20, 50, 40, 0.92)', border: '1px solid var(--border-dark)' }}
-          >
+        {/* Clean HDFC SKY-inspired trust KPI row */}
+        <div className="hero-rise-delay mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          {firmFacts.map((fact) => (
+            <div key={fact.label} className="sky-card p-5 text-center">
+              <p className="text-2xl sm:text-3xl font-extrabold tabular-nums text-sky-gradient">
+                {fact.value}
+              </p>
+              <p className="mt-1 text-xs sm:text-sm font-semibold" style={{ color: 'var(--ink-muted)' }}>
+                {fact.label}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* 12-column modern bento stage: Core services (7) + Market Updates that Matter (5) */}
+        <div className="hero-rise-delay mt-6 grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-7 sky-card p-6 sm:p-8 flex flex-col">
             <div
               className="flex items-baseline justify-between gap-4 pb-4"
-              style={{ borderBottom: '1px solid var(--border-dark)' }}
+              style={{ borderBottom: '1px solid var(--border)' }}
             >
-              <h2 className="type-body font-bold" style={{ color: 'var(--ink-on-dark)' }}>
-                Core services
+              <h2 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
+                Core offerings
               </h2>
               <a
                 href="#products"
@@ -117,41 +145,39 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   e.preventDefault();
                   onNavigate('products');
                 }}
-                className="type-sm font-semibold inline-flex items-center gap-1.5 transition-colors duration-150 hover:text-white"
-                style={{ color: 'var(--accent-brass)' }}
+                className="type-sm font-bold inline-flex items-center gap-1 transition-colors duration-150 hover:underline"
+                style={{ color: 'var(--accent)' }}
               >
                 All products
                 <ArrowRight size={14} strokeWidth={2} />
               </a>
             </div>
 
-            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 sm:grid-rows-3 gap-x-8">
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
               {coreServices.map(({ name, desc, Icon }, idx) => {
                 const isLastMobile = idx === coreServices.length - 1;
                 const isLastRowDesktop = idx >= coreServices.length - 2;
                 return (
                   <article
                     key={name}
-                    className={`py-6 flex items-center gap-4 ${isLastMobile ? '' : 'border-b'} ${isLastRowDesktop ? 'sm:border-b-0' : 'sm:border-b'}`}
-                    style={{ borderColor: 'var(--border-dark)' }}
+                    className={`py-5 flex items-start gap-3.5 ${isLastMobile ? '' : 'border-b'} ${isLastRowDesktop ? 'sm:border-b-0' : 'sm:border-b'}`}
+                    style={{ borderColor: 'rgba(48, 70, 89, 0.1)' }}
                   >
                     <span
                       aria-hidden="true"
-                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                       style={{
-                        backgroundColor: 'rgba(200, 168, 102, 0.14)',
-                        border: '1px solid rgba(200, 168, 102, 0.35)',
-                        color: 'var(--accent-brass)',
-                        borderRadius: '2px',
+                        background: 'linear-gradient(135deg, rgba(36, 43, 110, 0.08), rgba(78, 93, 240, 0.14))',
+                        color: 'var(--accent-navy)',
                       }}
                     >
-                      <Icon size={18} strokeWidth={1.75} />
+                      <Icon size={18} strokeWidth={1.9} />
                     </span>
                     <div>
-                      <h3 className="type-body font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
+                      <h3 className="text-sm sm:text-base font-bold" style={{ color: 'var(--ink)' }}>
                         {name}
                       </h3>
-                      <p className="mt-1 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
+                      <p className="mt-1 type-sm" style={{ color: 'var(--ink-muted)' }}>
                         {desc}
                       </p>
                     </div>
@@ -162,15 +188,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <div
               className="mt-2 pt-4 flex flex-wrap items-center justify-between gap-3 type-sm"
-              style={{ borderTop: '1px solid var(--border-dark)', color: 'var(--ink-on-dark-muted)' }}
+              style={{ borderTop: '1px solid var(--border)', color: 'var(--ink-muted)' }}
             >
               <span>Platform partner: Prudent FundzBazar · 34 states</span>
               <a
                 href="https://frm.finfinity.co.in/?utm_campaign=111000"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold inline-flex items-center gap-1 transition-colors duration-150 hover:text-white"
-                style={{ color: 'var(--accent-brass)' }}
+                className="font-bold inline-flex items-center gap-1 hover:underline"
+                style={{ color: 'var(--accent)' }}
               >
                 Compare loans free
                 <ArrowRight size={14} strokeWidth={2} />
@@ -178,80 +204,69 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-4">
-            <div
-              className="p-6 sm:p-8"
-              style={{ backgroundColor: 'rgba(12, 33, 26, 0.94)', border: '1px solid var(--border-dark)' }}
-            >
-              <div className="grid grid-cols-2 gap-6">
-                {firmFacts.map((fact) => (
-                  <div key={fact.label}>
-                    <p className="type-heading tabular-nums" style={{ color: 'var(--accent-brass)' }}>
-                      {fact.value}
-                    </p>
-                    <p className="mt-1 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
-                      {fact.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <p
-                className="mt-5 pt-4 type-sm tabular-nums"
-                style={{ borderTop: '1px solid var(--border-dark)', color: 'var(--ink-on-dark-muted)' }}
+          <div className="lg:col-span-5 sky-card p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <div
+                className="flex items-baseline justify-between gap-4 pb-4"
+                style={{ borderBottom: '1px solid var(--border)' }}
               >
-                {siteConfig.founderName} · {siteConfig.arn}
-              </p>
-            </div>
-
-            <div
-              className="flex-1 p-6 sm:p-8 flex flex-col justify-between"
-              style={{ backgroundColor: 'rgba(12, 33, 26, 0.94)', border: '1px solid var(--border-dark)' }}
-            >
-              <div>
-                <div
-                  className="flex items-baseline justify-between gap-4 pb-3"
-                  style={{ borderBottom: '1px solid var(--border-dark)' }}
+                <h2 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
+                  Market updates that matter
+                </h2>
+                <a
+                  href="#notifications"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('notifications');
+                  }}
+                  className="type-sm font-bold inline-flex items-center gap-1 hover:underline"
+                  style={{ color: 'var(--accent)' }}
                 >
-                  <h2 className="type-body font-bold" style={{ color: 'var(--ink-on-dark)' }}>
-                    India and finance dispatch
-                  </h2>
+                  View all
+                  <ArrowRight size={14} strokeWidth={2} />
+                </a>
+              </div>
+
+              <div className="flex flex-col divide-y" style={{ borderColor: 'rgba(48, 70, 89, 0.1)' }}>
+                {latestNotices.map((item) => (
                   <a
+                    key={item.id}
                     href="#notifications"
                     onClick={(e) => {
                       e.preventDefault();
                       onNavigate('notifications');
                     }}
-                    className="type-sm font-semibold inline-flex items-center gap-1 transition-colors duration-150 hover:text-white"
-                    style={{ color: 'var(--accent-brass)' }}
+                    className="py-4 block group"
+                    style={{ borderColor: 'rgba(48, 70, 89, 0.1)' }}
                   >
-                    View all
-                    <ArrowRight size={14} strokeWidth={2} />
-                  </a>
-                </div>
-
-                <div className="flex flex-col divide-y" style={{ borderColor: 'var(--border-dark)' }}>
-                  {latestNotices.slice(0, 3).map((item) => (
-                    <a
-                      key={item.id}
-                      href="#notifications"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        onNavigate('notifications');
-                      }}
-                      className="py-3.5 block group"
-                      style={{ borderColor: 'var(--border-dark)' }}
+                    <p
+                      className="text-xs font-bold uppercase tracking-wider tabular-nums"
+                      style={{ color: 'var(--accent)' }}
                     >
-                      <p className="type-sm tabular-nums" style={{ color: 'var(--accent-brass)' }}>
-                        {item.date} · {item.authority}
-                      </p>
-                      <p className="mt-0.5 type-sm font-semibold group-hover:underline" style={{ color: 'var(--ink-on-dark)' }}>
-                        {item.title}
-                      </p>
-                    </a>
-                  ))}
-                </div>
+                      {item.authority} · {item.date}
+                    </p>
+                    <p
+                      className="mt-1 type-sm font-bold group-hover:text-[#0158a7] transition-colors"
+                      style={{ color: 'var(--ink)' }}
+                    >
+                      {item.title}
+                    </p>
+                    <p className="mt-1 text-xs" style={{ color: 'var(--ink-muted)' }}>
+                      {item.summary}
+                    </p>
+                  </a>
+                ))}
               </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('markets')}
+              className="btn-outline-navy mt-4 w-full"
+            >
+              Open share market pulse
+              <ArrowRight size={15} strokeWidth={2} />
+            </button>
           </div>
         </div>
       </div>

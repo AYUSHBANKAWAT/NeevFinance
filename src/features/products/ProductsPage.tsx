@@ -168,7 +168,8 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                         : 'var(--surface)',
                     color: isDarkTile ? 'var(--ink-on-dark)' : 'var(--ink)',
                     border: isDarkTile ? '1px solid var(--border-dark)' : '1px solid var(--border)',
-                    borderRadius: '2px',
+                    borderRadius: '12px',
+                    boxShadow: isDarkTile ? '0 8px 24px rgba(0, 6, 82, 0.16)' : 'var(--shadow-card)',
                   }}
                 >
                   <div>
@@ -186,7 +187,8 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                             ? '1px solid rgba(200, 168, 102, 0.35)'
                             : '1px solid var(--border)',
                           color: isDarkTile ? 'var(--accent-brass)' : 'var(--accent)',
-                          borderRadius: '2px',
+                          borderRadius: '12px',
+                    boxShadow: isDarkTile ? '0 8px 24px rgba(0, 6, 82, 0.16)' : 'var(--shadow-card)',
                         }}
                       >
                         <Icon size={20} strokeWidth={1.75} />
@@ -342,7 +344,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                       backgroundColor: 'var(--surface-subtle)',
                       border: '1px solid var(--border)',
                       color: 'var(--accent)',
-                      borderRadius: '2px',
+                      borderRadius: '10px',
                     }}
                   >
                     <ActiveIcon size={20} strokeWidth={1.75} />
@@ -366,7 +368,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                     backgroundColor: 'var(--surface-subtle)',
                     border: '1px solid var(--border)',
                     color: 'var(--ink)',
-                    borderRadius: '2px',
+                    borderRadius: '10px',
                   }}
                 >
                   <X size={18} strokeWidth={1.75} />

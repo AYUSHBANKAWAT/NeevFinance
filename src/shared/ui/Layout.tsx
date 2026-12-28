@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from 'lucide-react';
+import { MarketTickerBar } from '../../features/markets';
 import { envConfig } from '../config/env';
 import { siteConfig } from '../config/siteConfig';
 import type { SectionId } from '../types/routes';
@@ -11,10 +12,11 @@ interface LayoutProps {
 }
 
 const primaryNav: { id: SectionId; label: string }[] = [
+  { id: 'markets', label: 'Markets' },
   { id: 'products', label: 'Products' },
-  { id: 'notifications', label: 'Notifications' },
+  { id: 'notifications', label: 'Updates' },
   { id: 'calculators', label: 'Calculators' },
-  { id: 'global', label: 'Global desk' },
+  { id: 'global', label: 'Global' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -30,13 +32,11 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  const isTransparent = !scrolled && !menuOpen;
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, section: SectionId) => {
     e.preventDefault();
@@ -46,32 +46,36 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
 
   return (
     <div className="min-h-screen flex flex-col" style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}>
-      <header className={`site-header ${isTransparent ? 'is-transparent on-dark' : 'is-solid'}`}>
-        <div className="mx-auto flex h-[4.5rem] max-w-[1280px] items-center justify-between gap-6 px-5 sm:px-8">
+      <header className={`site-header ${scrolled || menuOpen ? 'is-solid' : ''}`}>
+        {/* Row 1: HDFC SKY-inspired live-style market ticker strip */}
+        <MarketTickerBar onOpenMarkets={() => onNavigate('markets')} />
+
+        {/* Row 2: Crisp light primary navigation bar */}
+        <div className="mx-auto flex h-[4.1rem] max-w-[1440px] items-center justify-between gap-5 px-4 sm:px-6">
           <a
             href="#top"
             onClick={(e) => handleNavClick(e, 'top')}
             className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
             aria-label={`${siteConfig.brandName} back to top`}
           >
-            {/* Geometric rising-N mark inspired by Neev Wealth Creators */}
             <svg
               aria-hidden="true"
-              width="26"
-              height="26"
+              width="28"
+              height="28"
               viewBox="0 0 28 28"
               fill="none"
               className="shrink-0"
             >
-              <rect
-                width="28"
-                height="28"
-                rx="3"
-                fill={isTransparent ? '#143228' : '#0c211a'}
-              />
+              <defs>
+                <linearGradient id="neevLogoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#242b6e" />
+                  <stop offset="100%" stopColor="#4e5df0" />
+                </linearGradient>
+              </defs>
+              <rect width="28" height="28" rx="7" fill="url(#neevLogoGrad)" />
               <path
                 d="M7 20V9.5L17.5 18.5V8M17.5 8L21 11.5M17.5 8L14 11.5"
-                stroke={isTransparent ? '#c8a866' : '#f4f6f3'}
+                stroke="#ffffff"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -79,17 +83,18 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
             </svg>
             <span
               style={{
-                fontSize: '1.15rem',
+                fontSize: '1.1rem',
                 fontWeight: 800,
                 letterSpacing: '-0.03em',
                 lineHeight: 1,
+                color: 'var(--surface-ink)',
               }}
             >
               {siteConfig.brandName}
             </span>
           </a>
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-7">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-6">
             {primaryNav.map((item) => (
               <a
                 key={item.id}
@@ -103,15 +108,14 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
             ))}
           </nav>
 
-          <div className="flex shrink-0 items-center gap-3">
+          <div className="flex shrink-0 items-center gap-2.5">
             {envConfig.enableDevBanner && (
               <span
-                className="inline-flex items-center px-2 py-0.5 text-xs font-bold tracking-wider uppercase"
+                className="inline-flex items-center px-2 py-0.5 text-[11px] font-bold tracking-wider uppercase rounded"
                 style={{
-                  backgroundColor: 'rgba(200, 168, 102, 0.2)',
-                  border: '1px solid var(--accent-brass)',
-                  color: isTransparent ? 'var(--accent-brass)' : 'var(--accent)',
-                  borderRadius: '2px',
+                  backgroundColor: 'rgba(78, 93, 240, 0.1)',
+                  border: '1px solid rgba(78, 93, 240, 0.3)',
+                  color: 'var(--accent-navy)',
                 }}
               >
                 DEV
@@ -121,16 +125,20 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               href="#portal"
               onClick={(e) => handleNavClick(e, 'portal')}
               aria-current={activeSection === 'portal' ? 'location' : undefined}
-              className="hidden sm:inline-flex items-center whitespace-nowrap type-sm font-semibold px-4 py-2 transition-[color,background-color,border-color] duration-150"
+              className="hidden sm:inline-flex btn-outline-navy whitespace-nowrap"
+            >
+              Login
+            </a>
+            <a
+              href="#contact"
+              onClick={(e) => handleNavClick(e, 'contact')}
+              className="hidden sm:inline-flex items-center whitespace-nowrap px-4 py-2 text-sm font-bold text-white rounded-[10px] transition-[transform,filter] duration-150 hover:brightness-105"
               style={{
-                border: isTransparent ? '1px solid rgba(244,246,243,0.45)' : '1px solid var(--border)',
-                color: isTransparent ? 'var(--ink-on-dark)' : 'var(--ink)',
-                borderRadius: '2px',
-                backgroundColor:
-                  !isTransparent && activeSection === 'portal' ? 'var(--surface-subtle)' : 'transparent',
+                background: 'var(--cta-gradient)',
+                boxShadow: '0 4px 12px rgba(36, 43, 110, 0.2)',
               }}
             >
-              Login / Portal
+              Get Started
             </a>
 
             <button
@@ -139,12 +147,11 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               aria-expanded={menuOpen}
               aria-controls="mobile-site-menu"
               aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              className="inline-flex lg:hidden items-center justify-center p-2 cursor-pointer"
+              className="inline-flex lg:hidden items-center justify-center p-2 cursor-pointer rounded-lg"
               style={{
-                background: 'transparent',
-                border: isTransparent ? '1px solid rgba(244,246,243,0.35)' : '1px solid var(--border)',
-                color: 'inherit',
-                borderRadius: '2px',
+                background: '#ffffff',
+                border: '1.5px solid var(--border)',
+                color: 'var(--surface-ink)',
               }}
             >
               {menuOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
@@ -159,7 +166,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
           aria-label="Mobile navigation"
           className="mobile-menu-panel lg:hidden"
         >
-          <div className="mx-auto max-w-[1280px] px-5 py-4 sm:px-8 flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
+          <div className="mx-auto max-w-[1280px] px-5 py-3 sm:px-8 flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
             {primaryNav.map((item) => (
               <a
                 key={item.id}
@@ -179,7 +186,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               href="#portal"
               onClick={(e) => handleNavClick(e, 'portal')}
               aria-current={activeSection === 'portal' ? 'location' : undefined}
-              className="py-3.5 type-body font-semibold"
+              className="py-3.5 type-body font-bold"
               style={{ color: 'var(--accent)', borderColor: 'var(--border)' }}
             >
               Login / Portal
@@ -205,7 +212,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                   {siteConfig.brandName}
                 </span>
               </div>
-              <p className="mt-1 type-sm" style={{ color: 'var(--accent-brass)' }}>
+              <p className="mt-1 type-sm font-semibold" style={{ color: 'var(--accent-brass)' }}>
                 {siteConfig.tagline}
               </p>
               <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-on-dark-muted)' }}>
@@ -230,7 +237,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                 </a>
               </div>
 
-              <div className="mt-6 flex items-center gap-4">
+              <div className="mt-6 flex items-center gap-3">
                 {siteConfig.socials.map((social) => {
                   const Icon = socialIcons[social.label as keyof typeof socialIcons];
                   return (
@@ -240,11 +247,10 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={social.label}
-                      className="inline-flex h-9 w-9 items-center justify-center transition-[color,border-color] duration-150 hover:text-white"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-[color,border-color,background-color] duration-150 hover:text-white hover:bg-white/10"
                       style={{
                         border: '1px solid var(--border-dark)',
                         color: 'var(--ink-on-dark-muted)',
-                        borderRadius: '2px',
                       }}
                     >
                       <Icon size={16} strokeWidth={1.75} />
@@ -256,11 +262,12 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
 
             <div className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-8">
               <div>
-                <h3 className="type-sm font-semibold" style={{ color: 'var(--accent-brass)' }}>
+                <h3 className="type-sm font-bold" style={{ color: 'var(--accent-brass)' }}>
                   Explore
                 </h3>
                 <ul className="mt-4 flex flex-col gap-2.5 list-none p-0 m-0">
                   {[
+                    { id: 'markets' as SectionId, label: 'Share market pulse' },
                     { id: 'products' as SectionId, label: 'Products and services' },
                     { id: 'notifications' as SectionId, label: 'Updates and forms' },
                     { id: 'calculators' as SectionId, label: 'Financial calculators' },
@@ -281,13 +288,13 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               </div>
 
               <div>
-                <h3 className="type-sm font-semibold" style={{ color: 'var(--accent-brass)' }}>
+                <h3 className="type-sm font-bold" style={{ color: 'var(--accent-brass)' }}>
                   Firm
                 </h3>
                 <ul className="mt-4 flex flex-col gap-2.5 list-none p-0 m-0">
                   {[
                     { id: 'about' as SectionId, label: 'About Komal Sharma' },
-                    { id: 'portal' as SectionId, label: 'Client login and preview' },
+                    { id: 'portal' as SectionId, label: 'Client login' },
                     { id: 'contact' as SectionId, label: 'Contact Thane office' },
                   ].map((link) => (
                     <li key={link.id}>
@@ -316,7 +323,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               </div>
 
               <div className="col-span-2 sm:col-span-1">
-                <h3 className="type-sm font-semibold" style={{ color: 'var(--accent-brass)' }}>
+                <h3 className="type-sm font-bold" style={{ color: 'var(--accent-brass)' }}>
                   Registration
                 </h3>
                 <p className="mt-4 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>

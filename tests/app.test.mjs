@@ -177,6 +177,61 @@ test('calculator math and INR formatting handle normal and edge cases', async ()
   assert.equal(fmt.formatINR(-15000000), 'INR -1.50 Cr');
 });
 
+test('fetchMarketSnapshot validates quotes and indices and falls back cleanly', async () => {
+  const { fetchMarketSnapshot, isValidTickerQuote, isValidIndexSummary } = await loadModule(
+    'src/features/markets/marketService.ts',
+    'market-live.mjs',
+    {
+      'import.meta.env.VITE_MARKET_DATA_API_URL': JSON.stringify('https://example.invalid/markets.json'),
+    }
+  );
+
+  const originalFetch = globalThis.fetch;
+  try {
+    // Reject malformed payloads
+    assert.equal(isValidTickerQuote({ symbol: 'TCS', name: 'TCS', price: 'bad' }), false);
+    assert.equal(isValidIndexSummary({ id: 'nifty', name: 'Nifty 50', asOf: 'now', value: Number.NaN, change: 0, changePct: 0 }), false);
+
+    globalThis.fetch = async () => ({
+      ok: true,
+      headers: new Headers({ 'content-type': 'application/json' }),
+      json: async () => ({ asOf: 'bad', indices: [{ id: 'broken' }], tickerGroups: [] }),
+    });
+    const badResult = await fetchMarketSnapshot();
+    assert.equal(badResult.source, 'sample');
+    assert.ok(badResult.payload.indices.length > 0);
+    assert.ok(badResult.payload.tickerGroups.length > 0);
+
+    // Accept valid live snapshot
+    const livePayload = {
+      asOf: '28 Dec · 3:30 PM',
+      indices: [{ id: 'nifty-50', name: 'Nifty 50', asOf: '28 Dec', value: 24200, change: 100, changePct: 0.41 }],
+      tickerGroups: [
+        {
+          id: 'nifty-50',
+          label: 'Nifty 50',
+          kind: 'index',
+          quotes: [{ symbol: 'TCS', name: 'TCS', price: 4200, change: 50, changePct: 1.2 }],
+        },
+      ],
+    };
+    globalThis.fetch = async (_url, opts) => {
+      assert.equal(opts.credentials, 'omit');
+      assert.equal(opts.referrerPolicy, 'no-referrer');
+      return {
+        ok: true,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => livePayload,
+      };
+    };
+    const liveResult = await fetchMarketSnapshot();
+    assert.equal(liveResult.source, 'live');
+    assert.deepEqual(liveResult.payload, livePayload);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test('vercel.json includes required security headers', () => {
   const cfg = JSON.parse(fs.readFileSync('vercel.json', 'utf8'));
   const globalRule = cfg.headers.find((entry) => entry.source === '/(.*)');

@@ -5,6 +5,7 @@ export interface EnvConfig {
   isDev: boolean;
   isProd: boolean;
   notificationsApiUrl: string | undefined;
+  marketDataApiUrl: string | undefined;
   enableDemoPortal: boolean;
   enableDevBanner: boolean;
 }
@@ -37,6 +38,7 @@ export function resolveEnvConfig(
   raw: {
     VITE_APP_ENV?: string;
     VITE_NOTIFICATIONS_API_URL?: string;
+    VITE_MARKET_DATA_API_URL?: string;
     VITE_ENABLE_DEMO_PORTAL?: string;
     VITE_ENABLE_DEV_BANNER?: string;
   },
@@ -54,6 +56,7 @@ export function resolveEnvConfig(
     isDev: !isProd,
     isProd,
     notificationsApiUrl: isAllowedFeedUrl(raw.VITE_NOTIFICATIONS_API_URL),
+    marketDataApiUrl: isAllowedFeedUrl(raw.VITE_MARKET_DATA_API_URL),
     enableDemoPortal: parseBooleanFlag(raw.VITE_ENABLE_DEMO_PORTAL, !isProd),
     enableDevBanner: parseBooleanFlag(raw.VITE_ENABLE_DEV_BANNER, !isProd),
   };
@@ -63,6 +66,7 @@ export const envConfig: EnvConfig = resolveEnvConfig(
   {
     VITE_APP_ENV: import.meta.env?.VITE_APP_ENV,
     VITE_NOTIFICATIONS_API_URL: import.meta.env?.VITE_NOTIFICATIONS_API_URL,
+    VITE_MARKET_DATA_API_URL: import.meta.env?.VITE_MARKET_DATA_API_URL,
     VITE_ENABLE_DEMO_PORTAL: import.meta.env?.VITE_ENABLE_DEMO_PORTAL,
     VITE_ENABLE_DEV_BANNER: import.meta.env?.VITE_ENABLE_DEV_BANNER,
   },
