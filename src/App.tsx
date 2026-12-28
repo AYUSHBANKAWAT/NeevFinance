@@ -82,7 +82,7 @@ export function App() {
 
       <section id="products" style={{ backgroundColor: 'var(--bg)' }}>
         <ErrorBoundary moduleName="Products">
-          <ProductsPage />
+          <ProductsPage onNavigate={scrollToSection} />
         </ErrorBoundary>
       </section>
 

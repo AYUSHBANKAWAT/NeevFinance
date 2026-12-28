@@ -1,13 +1,13 @@
 import {
   ArrowRight,
-  Briefcase,
+  Banknote,
+  Building2,
+  Compass,
+  Landmark,
   Mail,
   Phone,
   PieChart,
-  Receipt,
   ShieldCheck,
-  Sunset,
-  Wallet,
 } from 'lucide-react';
 import { HeroAtmosphere } from '../../shared/ui/ArchitecturalVisual';
 import { siteConfig } from '../../shared/config/siteConfig';
@@ -22,34 +22,34 @@ const latestNotices = notifications.slice(0, 4);
 
 const coreServices = [
   {
-    name: 'Investment portfolio',
-    desc: 'Risk profiling, regulated products, and asset allocation built around your goals.',
-    Icon: Wallet,
+    name: 'Financial planning (AI-assisted)',
+    desc: 'Structured goal plans shaped by AI from your basic financial inputs.',
+    Icon: Compass,
   },
   {
-    name: 'Tax optimization',
-    desc: 'Year-round tax planning across investments, insurance, loans, and retirement.',
-    Icon: Receipt,
-  },
-  {
-    name: 'Insurance portfolio',
-    desc: 'Protect family, health, and assets with independent policy and claim guidance.',
+    name: 'Life insurance',
+    desc: 'First and foremost step protecting family income and liabilities.',
     Icon: ShieldCheck,
   },
   {
-    name: 'Mutual funds',
-    desc: 'Equity, debt, hybrid, and multi-asset funds executed seamlessly via FundzBazar.',
+    name: 'Mutual funds and equity',
+    desc: 'Diversified funds and listed equity aligned to your horizon and risk.',
     Icon: PieChart,
   },
   {
-    name: 'Wealth basket',
-    desc: 'Multi-asset allocation across equity, debt, property, gold, PMS, and AIFs.',
-    Icon: Briefcase,
+    name: 'Fixed income and P2P',
+    desc: 'Bonds, debentures, NCDs, FDs, and RBI-regulated P2P lending.',
+    Icon: Landmark,
   },
   {
-    name: 'Retirement planning',
-    desc: 'Disciplined corpus building tailored to the lifestyle you picture after work.',
-    Icon: Sunset,
+    name: 'UHNI wealth and GIFT City',
+    desc: 'PMS, AIF strategies, and global cross-border access via IFSC.',
+    Icon: Building2,
+  },
+  {
+    name: 'Loans comparison',
+    desc: 'Free comparison across home, business, personal, and education loans.',
+    Icon: Banknote,
   },
 ];
 
