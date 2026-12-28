@@ -101,7 +101,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         {/* 12-column modern modular bento stage: 6 Core Services (7) + Dispatch & Firm Snapshot (5) */}
         <div className="hero-rise-delay mt-14 sm:mt-16 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <div
-            className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between"
+            className="lg:col-span-7 p-6 sm:p-8 flex flex-col"
             style={{ backgroundColor: 'rgba(20, 50, 40, 0.92)', border: '1px solid var(--border-dark)' }}
           >
             <div
@@ -125,35 +125,56 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </a>
             </div>
 
-            <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-x-8">
-              {coreServices.map(({ name, desc, Icon }) => (
-                <article
-                  key={name}
-                  className="py-5 flex items-start gap-3.5"
-                  style={{ borderBottom: '1px solid var(--border-dark)' }}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
-                    style={{
-                      backgroundColor: 'rgba(200, 168, 102, 0.14)',
-                      border: '1px solid rgba(200, 168, 102, 0.35)',
-                      color: 'var(--accent-brass)',
-                      borderRadius: '2px',
-                    }}
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 sm:grid-rows-3 gap-x-8">
+              {coreServices.map(({ name, desc, Icon }, idx) => {
+                const isLastMobile = idx === coreServices.length - 1;
+                const isLastRowDesktop = idx >= coreServices.length - 2;
+                return (
+                  <article
+                    key={name}
+                    className={`py-6 flex items-center gap-4 ${isLastMobile ? '' : 'border-b'} ${isLastRowDesktop ? 'sm:border-b-0' : 'sm:border-b'}`}
+                    style={{ borderColor: 'var(--border-dark)' }}
                   >
-                    <Icon size={18} strokeWidth={1.75} />
-                  </span>
-                  <div>
-                    <h3 className="type-body font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
-                      {name}
-                    </h3>
-                    <p className="mt-1 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
-                      {desc}
-                    </p>
-                  </div>
-                </article>
-              ))}
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center"
+                      style={{
+                        backgroundColor: 'rgba(200, 168, 102, 0.14)',
+                        border: '1px solid rgba(200, 168, 102, 0.35)',
+                        color: 'var(--accent-brass)',
+                        borderRadius: '2px',
+                      }}
+                    >
+                      <Icon size={18} strokeWidth={1.75} />
+                    </span>
+                    <div>
+                      <h3 className="type-body font-semibold" style={{ color: 'var(--ink-on-dark)' }}>
+                        {name}
+                      </h3>
+                      <p className="mt-1 type-sm" style={{ color: 'var(--ink-on-dark-muted)' }}>
+                        {desc}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div
+              className="mt-2 pt-4 flex flex-wrap items-center justify-between gap-3 type-sm"
+              style={{ borderTop: '1px solid var(--border-dark)', color: 'var(--ink-on-dark-muted)' }}
+            >
+              <span>Platform partner: Prudent FundzBazar · 34 states</span>
+              <a
+                href="https://frm.finfinity.co.in/?utm_campaign=111000"
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold inline-flex items-center gap-1 transition-colors duration-150 hover:text-white"
+                style={{ color: 'var(--accent-brass)' }}
+              >
+                Compare loans free
+                <ArrowRight size={14} strokeWidth={2} />
+              </a>
             </div>
           </div>
 
