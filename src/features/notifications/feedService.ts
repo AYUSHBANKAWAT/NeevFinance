@@ -192,6 +192,7 @@ export async function fetchNotifications(): Promise<{
 
   const hasCustomEndpoint = Boolean(envConfig.notificationsApiUrl);
   const endpoint = envConfig.notificationsApiUrl ?? DEFAULT_NOTIFICATIONS_API_PATH;
+  const isSameOrigin = endpoint.startsWith('/') && !endpoint.startsWith('//');
 
   const request: Promise<{
     items: FinanceNotification[];
@@ -203,7 +204,7 @@ export async function fetchNotifications(): Promise<{
     try {
       const response = await fetch(endpoint, {
         headers: { Accept: 'application/json' },
-        credentials: 'omit',
+        credentials: isSameOrigin ? 'same-origin' : 'omit',
         referrerPolicy: 'no-referrer',
         signal: controller.signal,
       });

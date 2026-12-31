@@ -143,6 +143,7 @@ export async function fetchMarketSnapshot(): Promise<{
   };
 
   const endpoint = envConfig.marketDataApiUrl ?? DEFAULT_MARKETS_API_PATH;
+  const isSameOrigin = endpoint.startsWith('/') && !endpoint.startsWith('//');
 
   inFlightRequest = (async () => {
     const controller = new AbortController();
@@ -151,7 +152,7 @@ export async function fetchMarketSnapshot(): Promise<{
     try {
       const response = await fetch(endpoint, {
         headers: { Accept: 'application/json' },
-        credentials: 'omit',
+        credentials: isSameOrigin ? 'same-origin' : 'omit',
         referrerPolicy: 'no-referrer',
         signal: controller.signal,
       });
