@@ -1,35 +1,46 @@
-export const keyFeatures = [
-  {
-    id: 'login',
-    title: 'Individual login facilities',
-    description:
-      'Personalized login credentials granting secure access to your own dashboard to monitor investments and insurance portfolios.',
-  },
-  {
-    id: 'multi-platform',
-    title: 'Multi-platform presence',
-    description:
-      'Accessible across both web and mobile platforms so you stay connected to your financial portfolio anywhere.',
-  },
-  {
-    id: 'updates',
-    title: 'Real-time updates',
-    description:
-      'Timely portfolio updates keeping you informed on the status and performance of every active scheme.',
-  },
-  {
-    id: 'insights',
-    title: 'Guided insights',
-    description:
-      'Handholding through reports and analysis with clear explanations and practical steps to optimize your strategy.',
-  },
-  {
-    id: 'trust',
-    title: 'Transparency and trust',
-    description:
-      'Open processes built on trust, integrity, and long-term support across every stage of your financial journey.',
-  },
-];
+export const leaderProfile = {
+  name: 'CA Anmol Jain',
+  initials: 'AJ',
+  photoUrl: '/images/anmol-jain.jpg',
+  headline: 'Practicing Chartered Accountant',
+  location: 'Delhi, India',
+  email: 'anmolj207@gmail.com',
+  linkedinUrl: 'https://www.linkedin.com/in/anmol-jain-6546301a0/',
+  bio: 'Dedicated to ensuring transparency, integrity, and efficiency in financial operations through meticulous auditing and assurance services.',
+  industryNote:
+    'Brings 3+ years of auditing experience across FMCG, logistics, and pharmaceutical industries, alongside financial analysis, variance analysis, and commercial finance expertise.',
+  education: 'The Institute of Chartered Accountants of India (ICAI)',
+  skills: [
+    'Financial Analysis',
+    'Auditing & Assurance',
+    'Commercial Finance',
+    'Variance Analysis',
+    'Client Relations',
+  ],
+  experience: [
+    {
+      role: 'Partner',
+      company: 'Mittal Pankaj & Co',
+      period: 'Apr 2025 – Present · 1 yr 10 mos',
+      meta: 'Full-time',
+      current: true,
+    },
+    {
+      role: 'Senior Executive',
+      company: 'EY',
+      period: 'Jul 2024 – Mar 2025 · 9 mos',
+      meta: 'Gurugram, Haryana, India · Financial Analysis, Auditing & Commercial Finance',
+      current: false,
+    },
+    {
+      role: 'Article Assistant',
+      company: 'EY',
+      period: 'Dec 2021 – Jul 2024 · 2 yrs 8 mos',
+      meta: 'Financial Analysis, Auditing & Variance Analysis',
+      current: false,
+    },
+  ],
+};
 
 export const whyChooseUs = [
   {
@@ -50,9 +61,16 @@ export const whyChooseUs = [
   },
 ];
 
-export const partnerFacts = [
-  { label: 'Channel partner', value: 'Prudent FundzBazar' },
-  { label: 'Pan-India presence', value: '34 states, 600+ cities' },
-  { label: 'AMFI distributor', value: 'ARN-179417' },
-  { label: 'Prudent registrations', value: 'ARN-9992 / INZ000293634' },
-];
+export const fundsIndiaPartner = {
+  name: 'FundsIndia',
+  legalName: 'Wealth India Financial Services Pvt. Ltd.',
+  url: 'https://www.fundsindia.com/',
+  description:
+    'Online investment platform offering mutual funds, equities, fixed deposits, and consolidated portfolio tracking for Indian investors.',
+  facts: [
+    { label: 'AMFI distributor', value: 'ARN-69583' },
+    { label: 'SEBI Stock Broking', value: 'INZ000241638' },
+    { label: 'SEBI IA / RA', value: 'INA200002429 / INH000015570' },
+    { label: 'Offices', value: 'Bengaluru & Chennai' },
+  ],
+};

@@ -1,9 +1,10 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   ArrowUpRight,
   GraduationCap,
   Heart,
   Home,
+  Pencil,
   Plane,
   Repeat,
   Sunset,
@@ -16,6 +17,11 @@ import {
   computeSip,
   computeStepUpSip,
   computeSwp,
+  parseInrAmount,
+  solveRetirementMonthlyExpense,
+  solveSipMonthly,
+  solveStepUpSipMonthly,
+  solveSwpWithdrawal,
   type ChartPoint,
 } from './math';
 
@@ -47,10 +53,11 @@ interface SliderRowProps {
 }
 
 function SliderRow({ id, label, value, min, max, step, displayValue, onChange }: SliderRowProps) {
+  const clampedValue = Math.min(max, Math.max(min, value));
   const style = {
     '--attr-min': min,
     '--attr-max': max,
-    '--control-value': value,
+    '--control-value': clampedValue,
   } as CSSProperties;
 
   return (
@@ -69,7 +76,7 @@ function SliderRow({ id, label, value, min, max, step, displayValue, onChange }:
         min={min}
         max={max}
         step={step}
-        value={value}
+        value={clampedValue}
         aria-valuetext={displayValue}
         style={style}
         className="wealth-slider mt-1"
@@ -79,6 +86,171 @@ function SliderRow({ id, label, value, min, max, step, displayValue, onChange }:
         <span>{min}</span>
         <span>{max}</span>
       </div>
+    </div>
+  );
+}
+
+interface EditableTargetAmountProps {
+  id: string;
+  label: string;
+  value: number;
+  displayValue: string;
+  allowZero: boolean;
+  helperText: string;
+  feedbackText: string | null;
+  onCommit: (nextAmount: number) => void;
+}
+
+function EditableTargetAmount({
+  id,
+  label,
+  value,
+  displayValue,
+  allowZero,
+  helperText,
+  feedbackText,
+  onCommit,
+}: EditableTargetAmountProps) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const skipNextBlurRef = useRef(false);
+
+  useEffect(() => {
+    setEditing(false);
+    setError(null);
+    skipNextBlurRef.current = false;
+  }, [id]);
+
+  const startEditing = () => {
+    skipNextBlurRef.current = false;
+    setDraft(String(Math.round(value)));
+    setError(null);
+    setEditing(true);
+  };
+
+  const commitDraft = (): boolean => {
+    if (skipNextBlurRef.current) {
+      skipNextBlurRef.current = false;
+      return false;
+    }
+    if (!editing) return false;
+    const parsed = parseInrAmount(draft);
+    if (parsed === null || (!allowZero && parsed <= 0)) {
+      setError(
+        allowZero
+          ? 'Enter a valid amount (e.g. 0, 1.5 cr, or 5000000).'
+          : 'Enter a positive amount (e.g. 1.5 cr, 80 L, or 5000000).'
+      );
+      return false;
+    }
+    skipNextBlurRef.current = true;
+    setError(null);
+    setEditing(false);
+    onCommit(parsed);
+    return true;
+  };
+
+  const cancelEditing = () => {
+    skipNextBlurRef.current = true;
+    setError(null);
+    setEditing(false);
+  };
+
+  const previewAmount = editing ? parseInrAmount(draft) : null;
+
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <label htmlFor={id} className="type-sm font-medium" style={{ color: 'var(--ink-muted)' }}>
+          {label}
+        </label>
+        <span className="text-xs font-semibold" style={{ color: 'var(--accent)' }}>
+          Click to edit target
+        </span>
+      </div>
+
+      <div className="mt-1.5 flex items-center gap-2">
+        <div
+          className="relative flex-1 max-w-[22rem] flex items-center rounded-lg px-3 py-1.5 transition-[border-color,box-shadow] duration-150"
+          style={{
+            backgroundColor: editing ? '#ffffff' : 'var(--surface-subtle)',
+            border: error
+              ? '1.5px solid var(--loss)'
+              : editing
+                ? '1.5px solid var(--accent-indigo)'
+                : '1.5px solid var(--border)',
+            boxShadow: editing ? '0 0 0 3px rgba(78, 93, 240, 0.14)' : 'none',
+          }}
+        >
+          {editing && (
+            <span
+              aria-hidden="true"
+              className="mr-1.5 text-sm font-bold shrink-0"
+              style={{ color: 'var(--ink-muted)' }}
+            >
+              INR
+            </span>
+          )}
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            value={editing ? draft : displayValue}
+            onFocus={(e) => {
+              if (!editing) {
+                startEditing();
+                requestAnimationFrame(() => e.target.select());
+              }
+            }}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              if (error) setError(null);
+            }}
+            onBlur={commitDraft}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (commitDraft()) {
+                  e.currentTarget.blur();
+                }
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                cancelEditing();
+                e.currentTarget.blur();
+              }
+            }}
+            aria-invalid={error ? 'true' : undefined}
+            aria-describedby={`${id}-hint`}
+            className="w-full min-w-0 bg-transparent border-0 outline-none type-heading tabular-nums p-0"
+            style={{ color: 'var(--surface-ink)' }}
+          />
+          {!editing && (
+            <Pencil
+              size={16}
+              strokeWidth={2}
+              aria-hidden="true"
+              className="ml-2 shrink-0 pointer-events-none"
+              style={{ color: 'var(--accent)' }}
+            />
+          )}
+        </div>
+      </div>
+
+      <p
+        id={`${id}-hint`}
+        className="mt-1.5 text-xs tabular-nums"
+        style={{ color: error ? 'var(--loss)' : 'var(--ink-subtle)' }}
+        aria-live="polite"
+      >
+        {error
+          ? error
+          : editing
+            ? previewAmount !== null
+              ? `= ${formatINR(previewAmount)} · Press Enter to apply (Esc to cancel)`
+              : 'Supports plain numbers or shorthand like 1.5 cr, 80 L, 50k'
+            : feedbackText ?? helperText}
+      </p>
     </div>
   );
 }
@@ -182,6 +354,7 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
   const [retireAge, setRetireAge] = useState(60);
   const [monthlyExpense, setMonthlyExpense] = useState(100000);
   const [inflation, setInflation] = useState(6);
+  const [targetFeedback, setTargetFeedback] = useState<string | null>(null);
 
   const applyPreset = (preset: (typeof goalPresets)[number]) => {
     setMode('sip');
@@ -189,6 +362,48 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
     setRate(preset.rate);
     setYears(preset.years);
     setActivePreset(preset.label);
+    setTargetFeedback(null);
+  };
+
+  const handleTargetCommit = (targetAmount: number) => {
+    if (mode === 'sip') {
+      const solved = solveSipMonthly(targetAmount, rate, years);
+      setMonthly(solved);
+      setActivePreset(null);
+      setTargetFeedback(`Monthly SIP updated to ${formatINR(solved)} to target ${formatINR(targetAmount)}.`);
+      return;
+    }
+
+    if (mode === 'stepup') {
+      const solved = solveStepUpSipMonthly(targetAmount, stepUp, rate, years);
+      setMonthly(solved);
+      setActivePreset(null);
+      setTargetFeedback(
+        `Starting monthly SIP updated to ${formatINR(solved)} (${stepUp}% annual step-up) to target ${formatINR(targetAmount)}.`
+      );
+      return;
+    }
+
+    if (mode === 'swp') {
+      const solved = solveSwpWithdrawal(corpus, targetAmount, swpRate, swpYears);
+      setWithdrawal(solved.withdrawal);
+      if (solved.isClampedToZero) {
+        setTargetFeedback(
+          `Maximum balance with ${formatINR(corpus)} at ${swpRate}% for ${swpYears} yrs is ${formatINR(solved.maxPossibleBalance)} (monthly withdrawal set to INR 0).`
+        );
+      } else {
+        setTargetFeedback(
+          `Monthly withdrawal updated to ${formatINR(solved.withdrawal)} to leave ${formatINR(targetAmount)} after ${swpYears} yrs.`
+        );
+      }
+      return;
+    }
+
+    const solvedExpense = solveRetirementMonthlyExpense(targetAmount, currentAge, retireAge, inflation);
+    setMonthlyExpense(solvedExpense);
+    setTargetFeedback(
+      `Monthly expenses today updated to ${formatINR(solvedExpense)} to match a ${formatINR(targetAmount)} retirement target.`
+    );
   };
 
   const calculation = useMemo(() => {
@@ -200,6 +415,9 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
         secondaryLabel: 'Total invested',
         headlineLabel: activePreset ? `Estimated ${activePreset.toLowerCase()} corpus` : 'Estimated corpus',
         headlineValue: formatINR(res.finalValue),
+        rawFinalValue: res.finalValue,
+        allowZero: false,
+        helperText: 'Edit to solve required monthly SIP (e.g. 2 cr, 80 L, or 5000000).',
         metricA: { label: 'Amount invested', value: formatINR(res.metricA) },
         metricB: { label: 'Estimated gains', value: formatINR(res.metricB) },
         note: 'Illustrative monthly compounding projection assuming steady returns. Actual market returns fluctuate.',
@@ -214,6 +432,9 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
         secondaryLabel: 'Total invested',
         headlineLabel: 'Estimated corpus with annual step-up',
         headlineValue: formatINR(res.finalValue),
+        rawFinalValue: res.finalValue,
+        allowZero: false,
+        helperText: 'Edit to solve starting monthly SIP for this target (e.g. 3 cr).',
         metricA: { label: 'Amount invested', value: formatINR(res.metricA) },
         metricB: { label: 'Estimated gains', value: formatINR(res.metricB) },
         note: `Starts at ${formatINR(monthly)} per month and rises ${stepUp}% each year.`,
@@ -228,6 +449,9 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
         secondaryLabel: 'Cumulative withdrawn',
         headlineLabel: `Balance after ${swpYears} years`,
         headlineValue: formatINR(res.finalValue),
+        rawFinalValue: res.finalValue,
+        allowZero: true,
+        helperText: 'Edit to solve sustainable monthly withdrawal (enter 0 to deplete corpus).',
         metricA: { label: 'Total withdrawn', value: formatINR(res.metricA) },
         metricB: { label: 'Starting corpus', value: formatINR(res.metricB) },
         note: 'Evaluate sustainable withdrawal rates relative to expected returns and post-tax cash flows.',
@@ -241,29 +465,35 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
       secondaryLabel: 'Target corpus (25x)',
       headlineLabel: 'Target retirement corpus',
       headlineValue: formatINR(res.finalValue),
+      rawFinalValue: res.finalValue,
+      allowZero: false,
+      helperText: 'Edit to adjust monthly expense assumption and required SIP (e.g. 10 cr).',
       metricA: { label: `Monthly expense at age ${retireAge}`, value: formatINR(res.metricA) },
       metricB: { label: 'Indicative monthly SIP', value: formatINR(res.metricB) },
       note: `Projects ${res.horizonYears} years to retirement using a 25x annual-expense corpus rule adjusted for ${inflation}% inflation.`,
     };
   }, [mode, activePreset, monthly, rate, years, stepUp, corpus, withdrawal, swpRate, swpYears, currentAge, retireAge, monthlyExpense, inflation]);
 
+  const handleModeChange = (nextMode: CalcMode) => {
+    setMode(nextMode);
+    setActivePreset(null);
+    setTargetFeedback(null);
+  };
+
   const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       const nextIdx =
         e.key === 'ArrowRight' ? (idx + 1) % modes.length : (idx - 1 + modes.length) % modes.length;
-      setMode(modes[nextIdx].id);
-      setActivePreset(null);
+      handleModeChange(modes[nextIdx].id);
       document.getElementById(`calc-tab-${modes[nextIdx].id}`)?.focus();
     } else if (e.key === 'Home') {
       e.preventDefault();
-      setMode(modes[0].id);
-      setActivePreset(null);
+      handleModeChange(modes[0].id);
       document.getElementById(`calc-tab-${modes[0].id}`)?.focus();
     } else if (e.key === 'End') {
       e.preventDefault();
-      setMode(modes[modes.length - 1].id);
-      setActivePreset(null);
+      handleModeChange(modes[modes.length - 1].id);
       document.getElementById(`calc-tab-${modes[modes.length - 1].id}`)?.focus();
     }
   };
@@ -282,10 +512,7 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
             role="tab"
             aria-selected={mode === id}
             tabIndex={mode === id ? 0 : -1}
-            onClick={() => {
-              setMode(id);
-              setActivePreset(null);
-            }}
+            onClick={() => handleModeChange(id)}
             onKeyDown={(e) => handleTabKeyDown(e, idx)}
             className="tab-btn inline-flex items-center gap-2"
           >
@@ -295,7 +522,7 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
         ))}
       </div>
 
-      {/* Goal presets inspired by Neev Wealth Creators calculators (correct matching icons) */}
+      {/* Goal presets inspired by Neev Wealth Creators calculators */}
       <div
         className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-6 pb-2"
         aria-label="Goal quick presets"
@@ -336,21 +563,117 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
         <div className="lg:col-span-5 flex flex-col divide-y" style={{ borderColor: 'var(--border)' }}>
           {(mode === 'sip' || mode === 'stepup') && (
             <>
-              <SliderRow id="sip-monthly" label="Monthly investment" value={monthly} min={5000} max={250000} step={5000} displayValue={formatINR(monthly)} onChange={setMonthly} />
+              <SliderRow
+                id="sip-monthly"
+                label="Monthly investment"
+                value={monthly}
+                min={5000}
+                max={250000}
+                step={5000}
+                displayValue={formatINR(monthly)}
+                onChange={(val) => {
+                  setMonthly(val);
+                  setTargetFeedback(null);
+                }}
+              />
               {mode === 'stepup' && (
-                <SliderRow id="sip-stepup" label="Annual step-up (%)" value={stepUp} min={0} max={25} step={1} displayValue={`${stepUp}%`} onChange={setStepUp} />
+                <SliderRow
+                  id="sip-stepup"
+                  label="Annual step-up (%)"
+                  value={stepUp}
+                  min={0}
+                  max={25}
+                  step={1}
+                  displayValue={`${stepUp}%`}
+                  onChange={(val) => {
+                    setStepUp(val);
+                    setTargetFeedback(null);
+                  }}
+                />
               )}
-              <SliderRow id="sip-rate" label="Expected annual return (%)" value={rate} min={6} max={18} step={0.5} displayValue={`${rate}%`} onChange={setRate} />
-              <SliderRow id="sip-years" label="Time horizon (years)" value={years} min={3} max={35} step={1} displayValue={`${years} yrs`} onChange={setYears} />
+              <SliderRow
+                id="sip-rate"
+                label="Expected annual return (%)"
+                value={rate}
+                min={6}
+                max={18}
+                step={0.5}
+                displayValue={`${rate}%`}
+                onChange={(val) => {
+                  setRate(val);
+                  setTargetFeedback(null);
+                }}
+              />
+              <SliderRow
+                id="sip-years"
+                label="Time horizon (years)"
+                value={years}
+                min={3}
+                max={35}
+                step={1}
+                displayValue={`${years} yrs`}
+                onChange={(val) => {
+                  setYears(val);
+                  setTargetFeedback(null);
+                }}
+              />
             </>
           )}
 
           {mode === 'swp' && (
             <>
-              <SliderRow id="swp-corpus" label="Starting corpus" value={corpus} min={2500000} max={100000000} step={2500000} displayValue={formatINR(corpus)} onChange={setCorpus} />
-              <SliderRow id="swp-withdrawal" label="Monthly withdrawal" value={withdrawal} min={20000} max={500000} step={10000} displayValue={formatINR(withdrawal)} onChange={setWithdrawal} />
-              <SliderRow id="swp-rate" label="Expected annual return (%)" value={swpRate} min={4} max={14} step={0.5} displayValue={`${swpRate}%`} onChange={setSwpRate} />
-              <SliderRow id="swp-years" label="Withdrawal period (years)" value={swpYears} min={5} max={30} step={1} displayValue={`${swpYears} yrs`} onChange={setSwpYears} />
+              <SliderRow
+                id="swp-corpus"
+                label="Starting corpus"
+                value={corpus}
+                min={2500000}
+                max={100000000}
+                step={2500000}
+                displayValue={formatINR(corpus)}
+                onChange={(val) => {
+                  setCorpus(val);
+                  setTargetFeedback(null);
+                }}
+              />
+              <SliderRow
+                id="swp-withdrawal"
+                label="Monthly withdrawal"
+                value={withdrawal}
+                min={20000}
+                max={500000}
+                step={10000}
+                displayValue={formatINR(withdrawal)}
+                onChange={(val) => {
+                  setWithdrawal(val);
+                  setTargetFeedback(null);
+                }}
+              />
+              <SliderRow
+                id="swp-rate"
+                label="Expected annual return (%)"
+                value={swpRate}
+                min={4}
+                max={14}
+                step={0.5}
+                displayValue={`${swpRate}%`}
+                onChange={(val) => {
+                  setSwpRate(val);
+                  setTargetFeedback(null);
+                }}
+              />
+              <SliderRow
+                id="swp-years"
+                label="Withdrawal period (years)"
+                value={swpYears}
+                min={5}
+                max={30}
+                step={1}
+                displayValue={`${swpYears} yrs`}
+                onChange={(val) => {
+                  setSwpYears(val);
+                  setTargetFeedback(null);
+                }}
+              />
             </>
           )}
 
@@ -367,6 +690,7 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
                 onChange={(val) => {
                   setCurrentAge(val);
                   if (val >= retireAge) setRetireAge(Math.min(70, val + 5));
+                  setTargetFeedback(null);
                 }}
               />
               <SliderRow
@@ -377,22 +701,53 @@ export function CalculatorWorkbench({ compact = false }: { compact?: boolean }) 
                 max={70}
                 step={1}
                 displayValue={`${retireAge} yrs`}
-                onChange={(val) => setRetireAge(Math.max(currentAge + 1, val))}
+                onChange={(val) => {
+                  setRetireAge(Math.max(currentAge + 1, val));
+                  setTargetFeedback(null);
+                }}
               />
-              <SliderRow id="ret-expense" label="Monthly expenses today" value={monthlyExpense} min={30000} max={500000} step={10000} displayValue={formatINR(monthlyExpense)} onChange={setMonthlyExpense} />
-              <SliderRow id="ret-inflation" label="Annual inflation (%)" value={inflation} min={3} max={9} step={0.5} displayValue={`${inflation}%`} onChange={setInflation} />
+              <SliderRow
+                id="ret-expense"
+                label="Monthly expenses today"
+                value={monthlyExpense}
+                min={30000}
+                max={500000}
+                step={10000}
+                displayValue={formatINR(monthlyExpense)}
+                onChange={(val) => {
+                  setMonthlyExpense(val);
+                  setTargetFeedback(null);
+                }}
+              />
+              <SliderRow
+                id="ret-inflation"
+                label="Annual inflation (%)"
+                value={inflation}
+                min={3}
+                max={9}
+                step={0.5}
+                displayValue={`${inflation}%`}
+                onChange={(val) => {
+                  setInflation(val);
+                  setTargetFeedback(null);
+                }}
+              />
             </>
           )}
         </div>
 
         <div className="lg:col-span-7 flex flex-col justify-between">
           <div>
-            <p className="type-sm font-medium" style={{ color: 'var(--ink-muted)' }}>
-              {calculation.headlineLabel}
-            </p>
-            <p className="type-heading tabular-nums mt-1" style={{ color: 'var(--surface-ink)' }}>
-              {calculation.headlineValue}
-            </p>
+            <EditableTargetAmount
+              id={`calc-target-${mode}`}
+              label={calculation.headlineLabel}
+              value={calculation.rawFinalValue}
+              displayValue={calculation.headlineValue}
+              allowZero={calculation.allowZero}
+              helperText={calculation.helperText}
+              feedbackText={targetFeedback}
+              onCommit={handleTargetCommit}
+            />
 
             <div
               className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-6 py-5"

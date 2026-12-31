@@ -18,6 +18,7 @@ export interface FinanceNotification {
   impactArea: string;
   actionNote: string;
   referenceCode: string;
+  sourceUrl?: string;
 }
 
 export const notificationCategories: { id: NotificationCategory; label: string }[] = [

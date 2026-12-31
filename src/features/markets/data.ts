@@ -33,10 +33,18 @@ export interface MarketTableRow {
   changePct: number;
 }
 
+export interface MarketTablesPayload {
+  movers: Record<Exchange, { gainers: MarketTableRow[]; losers: MarketTableRow[] }>;
+  week52: Record<Exchange, { highs: MarketTableRow[]; lows: MarketTableRow[] }>;
+  indicesTable: { indian: MarketTableRow[]; global: MarketTableRow[] };
+  activity: Record<Exchange, { volume: MarketTableRow[]; value: MarketTableRow[] }>;
+}
+
 export interface MarketSnapshotPayload {
   asOf: string;
   indices: IndexSummary[];
   tickerGroups: TickerGroup[];
+  tables?: MarketTablesPayload;
 }
 
 export const defaultAsOfLabel = 'Sample · 28 Dec';

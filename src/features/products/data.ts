@@ -1,13 +1,14 @@
 export type ProductCategory =
   | 'all'
-  | 'planning-protection'
   | 'core-investments'
   | 'fixed-income'
   | 'uhni-global'
+  | 'planning-protection'
   | 'loans';
 
+export type ProductGroupCategory = Exclude<ProductCategory, 'all'>;
+
 export type ProductIconKey =
-  | 'compass'
   | 'shield-check'
   | 'pie-chart'
   | 'landmark'
@@ -17,10 +18,23 @@ export type ProductIconKey =
   | 'repeat'
   | 'banknote';
 
+export interface ProductGroupTheme {
+  accent: string;
+  stripe: string;
+  cardBg: string;
+  cardBorder: string;
+  iconBg: string;
+  iconColor: string;
+  pillBg: string;
+  pillText: string;
+  dotColor: string;
+  isDark?: boolean;
+}
+
 export interface ProductItem {
   id: string;
   name: string;
-  category: Exclude<ProductCategory, 'all'>;
+  category: ProductGroupCategory;
   categoryLabel: string;
   icon: ProductIconKey;
   shortTagline: string;
@@ -32,67 +46,81 @@ export interface ProductItem {
   keyPoints: string[];
   taxNote: string;
   minimumIndicative: string;
-  featured?: boolean;
   actionLabel?: string;
   actionUrl?: string;
-  jumpSection?: 'calculators' | 'global' | 'contact';
+  jumpSection?: 'calculators' | 'contact';
 }
+
+export const productGroupThemes: Record<ProductGroupCategory, ProductGroupTheme> = {
+  'core-investments': {
+    accent: '#3b49d8',
+    stripe: '#4e5df0',
+    cardBg: '#f5f6ff',
+    cardBorder: 'rgba(78, 93, 240, 0.22)',
+    iconBg: 'rgba(78, 93, 240, 0.12)',
+    iconColor: '#242b6e',
+    pillBg: 'rgba(78, 93, 240, 0.11)',
+    pillText: '#242b6e',
+    dotColor: '#4e5df0',
+  },
+  'fixed-income': {
+    accent: '#0158a7',
+    stripe: '#0158a7',
+    cardBg: '#f2f7fc',
+    cardBorder: 'rgba(1, 88, 167, 0.22)',
+    iconBg: 'rgba(1, 88, 167, 0.11)',
+    iconColor: '#0158a7',
+    pillBg: 'rgba(1, 88, 167, 0.1)',
+    pillText: '#0158a7',
+    dotColor: '#0158a7',
+  },
+  'uhni-global': {
+    accent: '#b7c2ff',
+    stripe: '#4e5df0',
+    cardBg: '#000652',
+    cardBorder: 'rgba(183, 194, 255, 0.24)',
+    iconBg: 'rgba(183, 194, 255, 0.14)',
+    iconColor: '#b7c2ff',
+    pillBg: 'rgba(183, 194, 255, 0.16)',
+    pillText: '#e0e7ff',
+    dotColor: '#000652',
+    isDark: true,
+  },
+  'planning-protection': {
+    accent: '#0f766e',
+    stripe: '#0f766e',
+    cardBg: '#f2faf8',
+    cardBorder: 'rgba(15, 118, 110, 0.22)',
+    iconBg: 'rgba(15, 118, 110, 0.12)',
+    iconColor: '#0f766e',
+    pillBg: 'rgba(15, 118, 110, 0.11)',
+    pillText: '#115e59',
+    dotColor: '#0f766e',
+  },
+  loans: {
+    accent: '#334155',
+    stripe: '#475569',
+    cardBg: '#f4f6f9',
+    cardBorder: 'rgba(51, 65, 85, 0.2)',
+    iconBg: 'rgba(51, 65, 85, 0.1)',
+    iconColor: '#1e293b',
+    pillBg: 'rgba(51, 65, 85, 0.1)',
+    pillText: '#1e293b',
+    dotColor: '#475569',
+  },
+};
 
 export const productCategories: { id: ProductCategory; label: string }[] = [
   { id: 'all', label: 'All products' },
-  { id: 'planning-protection', label: 'Planning and insurance' },
   { id: 'core-investments', label: 'Mutual funds and equity' },
   { id: 'fixed-income', label: 'Fixed income and P2P' },
   { id: 'uhni-global', label: 'UHNI and GIFT City' },
+  { id: 'planning-protection', label: 'Insurance and protection' },
   { id: 'loans', label: 'Loans' },
 ];
 
 export const products: ProductItem[] = [
-  {
-    id: 'financial-planning',
-    name: 'Financial Planning',
-    category: 'planning-protection',
-    categoryLabel: 'Planning and insurance',
-    icon: 'compass',
-    featured: true,
-    shortTagline: 'AI-assisted goal roadmap built around your inputs.',
-    summary:
-      'Build a structured financial plan assisted by AI using simple details such as age, income, monthly expenses, existing savings, risk comfort, and life goals.',
-    whoItSuits: 'Individuals, couples, and families mapping clear financial milestones',
-    liquidity: 'Structured reserve tiers',
-    horizon: 'Lifelong financial journey',
-    regulator: 'AMFI / IRDAI framework',
-    minimumIndicative: 'Guided intake session',
-    keyPoints: [
-      'AI-assisted analysis turns basic financial inputs into goal timelines and SIP targets',
-      'Balances emergency reserves, protection cover, tax efficiency, and inflation drift',
-      'Reviewed with human advisory support before putting any money to work',
-    ],
-    taxNote: 'Coordinates tax efficiency across accumulation, deduction, and withdrawal phases.',
-    actionLabel: 'Open goal calculators',
-    jumpSection: 'calculators',
-  },
-  {
-    id: 'life-insurance',
-    name: 'Life Insurance',
-    category: 'planning-protection',
-    categoryLabel: 'Planning and insurance',
-    icon: 'shield-check',
-    shortTagline: 'First and foremost step for building lasting finances.',
-    summary:
-      'Protect your family income and liabilities before chasing market returns. Right-sized term and protection planning forms the foundation of every sound financial plan.',
-    whoItSuits: 'Every earning individual, breadwinner, and business owner',
-    liquidity: 'Claim-triggered protection',
-    horizon: 'Whole working life',
-    regulator: 'IRDAI',
-    minimumIndicative: 'Sized to income and liabilities',
-    keyPoints: [
-      'Term cover evaluation focused on income replacement, loans, and family goals',
-      'Policy hygiene review to prevent both under-insuring and costly overlap',
-      'Dedicated guidance and full claim assistance for families',
-    ],
-    taxNote: 'Eligible premiums and payouts follow prevailing Income Tax Act provisions.',
-  },
+  // Group 1: Core Investments (Indigo)
   {
     id: 'mutual-funds',
     name: 'Mutual Funds',
@@ -101,7 +129,7 @@ export const products: ProductItem[] = [
     icon: 'pie-chart',
     shortTagline: 'Diversified equity, debt, hybrid, and multi-asset funds.',
     summary:
-      'Professionally managed funds executed paperlessly through FundzBazar with KYC and bank onboarding, zero demat account required, and real-time portfolio visibility.',
+      'Professionally managed funds executed paperlessly through FundsIndia with KYC and bank onboarding, zero demat account required, and real-time portfolio visibility.',
     whoItSuits: 'Salaried earners, long-term wealth builders, HNIs, and NRIs',
     liquidity: 'T+1 to T+3 business days',
     horizon: '3 to 10+ years',
@@ -114,6 +142,29 @@ export const products: ProductItem[] = [
     ],
     taxNote: 'Equity and debt fund gains follow current Finance Act holding-period tax rules.',
   },
+  {
+    id: 'equity-shares',
+    name: 'Equity Shares',
+    category: 'core-investments',
+    categoryLabel: 'Mutual funds and equity',
+    icon: 'trending-up',
+    shortTagline: 'Listed shares and selective long-term equity ideas.',
+    summary:
+      'Direct ownership in Indian listed businesses on NSE and BSE, structured carefully around valuation discipline, concentration limits, and multi-year compounding.',
+    whoItSuits: 'Investors comfortable with market drawdowns seeking direct ownership',
+    liquidity: 'T+1 exchange settlement',
+    horizon: '5+ years',
+    regulator: 'SEBI / NSE / BSE',
+    minimumIndicative: 'From one share',
+    keyPoints: [
+      'Clear tracking of sector weights, dividend cash flows, and corporate actions',
+      'Pairs naturally with core mutual funds and index exposure',
+      'Avoids reactive short-term speculation in favor of business fundamentals',
+    ],
+    taxNote: 'Listed equity STCG and LTCG rates apply as per prevailing Indian income tax rules.',
+  },
+
+  // Group 2: Fixed Income & P2P (Cobalt)
   {
     id: 'fixed-income',
     name: 'Fixed Income Options',
@@ -131,10 +182,33 @@ export const products: ProductItem[] = [
     keyPoints: [
       'Compare credit ratings, yield-to-maturity, coupon payout schedules, and call clauses',
       'G-Secs, SDLs, and SGS carry zero TDS on coupon payouts',
-      'Paperless online FD booking through FundzBazar with cumulative or periodic payouts',
+      'Paperless online FD booking through FundsIndia with cumulative or periodic payouts',
     ],
     taxNote: 'Interest is typically taxed at slab rate; listed bond gains depend on holding rules.',
   },
+  {
+    id: 'p2p-lending',
+    name: 'P2P Lending',
+    category: 'fixed-income',
+    categoryLabel: 'Fixed income and P2P',
+    icon: 'repeat',
+    shortTagline: 'Alternative fixed-income yields via NBFC-P2P platforms.',
+    summary:
+      'RBI-regulated peer-to-peer lending structured with trustee and escrow ring-fencing, spreading investor funds across diversified borrower pools.',
+    whoItSuits: 'Informed investors allocating a modest sleeve beyond traditional deposits',
+    liquidity: 'Platform tenure dependent',
+    horizon: '1 to 3 years',
+    regulator: 'RBI (NBFC-P2P)',
+    minimumIndicative: 'No account opening fee',
+    keyPoints: [
+      'Trustee and escrow mechanism segregates lender and borrower funds',
+      'Monthly interest credit or compounding options across diversified loans',
+      'Carries borrower credit risk distinct from insured bank deposits',
+    ],
+    taxNote: 'Interest earned is taxable at the investor income tax slab rate.',
+  },
+
+  // Group 3: UHNI & Global GIFT City (Midnight Navy)
   {
     id: 'uhni-wealth-building',
     name: 'UHNI Wealth Building',
@@ -176,50 +250,31 @@ export const products: ProductItem[] = [
       'Evaluate fund domicile, reporting duties, and home-country tax treaties before entry',
     ],
     taxNote: 'Governed by IFSCA-specific tax provisions alongside applicable DTAA and LRS rules.',
-    actionLabel: 'Explore global desk',
-    jumpSection: 'global',
+    actionLabel: 'Consult on GIFT City',
+    jumpSection: 'contact',
   },
+
+  // Group 4: Protection & Loans (Teal / Cool Slate)
   {
-    id: 'equity-shares',
-    name: 'Equity Shares',
-    category: 'core-investments',
-    categoryLabel: 'Mutual funds and equity',
-    icon: 'trending-up',
-    shortTagline: 'Listed shares and selective long-term equity ideas.',
+    id: 'life-insurance',
+    name: 'Life Insurance',
+    category: 'planning-protection',
+    categoryLabel: 'Insurance and protection',
+    icon: 'shield-check',
+    shortTagline: 'First and foremost step for building lasting finances.',
     summary:
-      'Direct ownership in Indian listed businesses on NSE and BSE, structured carefully around valuation discipline, concentration limits, and multi-year compounding.',
-    whoItSuits: 'Investors comfortable with market drawdowns seeking direct ownership',
-    liquidity: 'T+1 exchange settlement',
-    horizon: '5+ years',
-    regulator: 'SEBI / NSE / BSE',
-    minimumIndicative: 'From one share',
+      'Protect your family income and liabilities before chasing market returns. Right-sized term and protection planning forms the foundation of every sound financial plan.',
+    whoItSuits: 'Every earning individual, breadwinner, and business owner',
+    liquidity: 'Claim-triggered protection',
+    horizon: 'Whole working life',
+    regulator: 'IRDAI',
+    minimumIndicative: 'Sized to income and liabilities',
     keyPoints: [
-      'Clear tracking of sector weights, dividend cash flows, and corporate actions',
-      'Pairs naturally with core mutual funds and index exposure',
-      'Avoids reactive short-term speculation in favor of business fundamentals',
+      'Term cover evaluation focused on income replacement, loans, and family goals',
+      'Policy hygiene review to prevent both under-insuring and costly overlap',
+      'Dedicated guidance and full claim assistance for families',
     ],
-    taxNote: 'Listed equity STCG and LTCG rates apply as per prevailing Indian income tax rules.',
-  },
-  {
-    id: 'p2p-lending',
-    name: 'P2P Lending',
-    category: 'fixed-income',
-    categoryLabel: 'Fixed income and P2P',
-    icon: 'repeat',
-    shortTagline: 'Alternative fixed-income yields via NBFC-P2P platforms.',
-    summary:
-      'RBI-regulated peer-to-peer lending structured with trustee and escrow ring-fencing, spreading investor funds across diversified borrower pools.',
-    whoItSuits: 'Informed investors allocating a modest sleeve beyond traditional deposits',
-    liquidity: 'Platform tenure dependent',
-    horizon: '1 to 3 years',
-    regulator: 'RBI (NBFC-P2P)',
-    minimumIndicative: 'No account opening fee',
-    keyPoints: [
-      'Trustee and escrow mechanism segregates lender and borrower funds',
-      'Monthly interest credit or compounding options across diversified loans',
-      'Carries borrower credit risk distinct from insured bank deposits',
-    ],
-    taxNote: 'Interest earned is taxable at the investor income tax slab rate.',
+    taxNote: 'Eligible premiums and payouts follow prevailing Income Tax Act provisions.',
   },
   {
     id: 'loans-all-kinds',

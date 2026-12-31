@@ -1,24 +1,24 @@
+import { useEffect, useState } from 'react';
 import {
   ArrowRight,
   Banknote,
   Building2,
   Compass,
   Landmark,
+  Linkedin,
   Mail,
-  Phone,
   PieChart,
   ShieldCheck,
 } from 'lucide-react';
 import { HeroAtmosphere } from '../../shared/ui/ArchitecturalVisual';
 import { siteConfig } from '../../shared/config/siteConfig';
 import type { SectionId } from '../../shared/types/routes';
-import { notifications } from '../notifications';
+import { fetchNotifications, notifications, type FinanceNotification } from '../notifications';
+import { CompoundingSection } from './CompoundingSection';
 
 interface HomePageProps {
   onNavigate: (section: SectionId) => void;
 }
-
-const latestNotices = notifications.slice(0, 3);
 
 const coreServices = [
   {
@@ -54,13 +54,30 @@ const coreServices = [
 ];
 
 const firmFacts = [
-  { label: 'Incorporated', value: '2021' },
-  { label: 'Clients served', value: '500+' },
-  { label: 'Founder experience', value: '12+ yrs' },
-  { label: 'FundzBazar reach', value: '600+ cities' },
+  { label: 'Qualification', value: 'CA (ICAI)' },
+  { label: 'Current role', value: 'Partner' },
+  { label: 'Prior experience', value: 'EY · 3+ yrs' },
+  { label: 'Platform partner', value: 'FundsIndia' },
 ];
 
 export function HomePage({ onNavigate }: HomePageProps) {
+  const [latestNotices, setLatestNotices] = useState<FinanceNotification[]>(() =>
+    notifications.slice(0, 3)
+  );
+  const [noticesSource, setNoticesSource] = useState<'demo' | 'live'>('demo');
+
+  useEffect(() => {
+    let active = true;
+    fetchNotifications().then((res) => {
+      if (!active) return;
+      setLatestNotices(res.items.slice(0, 3));
+      setNoticesSource(res.source);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section
       id="top"
@@ -79,7 +96,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               color: 'var(--accent-navy)',
             }}
           >
-            {siteConfig.founderCredential} · {siteConfig.arn}
+            {siteConfig.founderName} · {siteConfig.founderCredential}
           </span>
 
           <h1 className="mt-5 type-hero hero-rise" style={{ color: 'var(--ink)' }}>
@@ -87,7 +104,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <span className="text-sky-gradient">beyond banking</span>
           </h1>
           <p className="hero-rise-delay mx-auto mt-5 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-            Right products for your wealth and risk profile — mutual funds, insurance, bonds, FDs, PMS/AIF, Smallcase, and goal planning powered by FundzBazar.
+            Right products for your wealth and risk profile — mutual funds, insurance, bonds, FDs, PMS/AIF, Smallcase, and goal planning powered by FundsIndia.
           </p>
 
           <div className="hero-rise-delay mt-8 flex flex-wrap justify-center gap-3.5">
@@ -104,13 +121,18 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="hero-rise-delay mt-6 flex flex-wrap justify-center gap-6 type-sm tabular-nums"
             style={{ color: 'var(--ink-muted)' }}
           >
-            <a href={siteConfig.phoneHref} className="inline-flex items-center gap-1.5 font-medium hover:text-[#0158a7] transition-colors duration-150">
-              <Phone size={14} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
-              {siteConfig.phone}
-            </a>
             <a href={`mailto:${siteConfig.contactEmail}`} className="inline-flex items-center gap-1.5 font-medium hover:text-[#0158a7] transition-colors duration-150">
               <Mail size={14} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
               {siteConfig.contactEmail}
+            </a>
+            <a
+              href={siteConfig.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 font-medium hover:text-[#0158a7] transition-colors duration-150"
+            >
+              <Linkedin size={14} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
+              LinkedIn · {siteConfig.founderLocation}
             </a>
           </div>
         </div>
@@ -127,6 +149,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </p>
             </div>
           ))}
+        </div>
+
+        {/* 25-year compounding & why-choose-us visual showcase (above Core offerings & Market updates) */}
+        <div className="hero-rise-delay mt-6">
+          <CompoundingSection onNavigate={onNavigate} />
         </div>
 
         {/* 12-column modern bento stage: Core services (7) + Market Updates that Matter (5) */}
@@ -190,7 +217,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               className="mt-2 pt-4 flex flex-wrap items-center justify-between gap-3 type-sm"
               style={{ borderTop: '1px solid var(--border)', color: 'var(--ink-muted)' }}
             >
-              <span>Platform partner: Prudent FundzBazar · 34 states</span>
+              <span>Platform partner: FundsIndia · Pan-India</span>
               <a
                 href="https://frm.finfinity.co.in/?utm_campaign=111000"
                 target="_blank"
@@ -210,8 +237,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="flex items-baseline justify-between gap-4 pb-4"
                 style={{ borderBottom: '1px solid var(--border)' }}
               >
-                <h2 className="type-body font-bold" style={{ color: 'var(--ink)' }}>
+                <h2 className="type-body font-bold inline-flex items-center gap-2" style={{ color: 'var(--ink)' }}>
                   Market updates that matter
+                  <span
+                    className="inline-flex items-center px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded"
+                    style={{
+                      backgroundColor: noticesSource === 'live' ? 'rgba(0, 107, 4, 0.1)' : 'rgba(78, 93, 240, 0.1)',
+                      color: noticesSource === 'live' ? 'var(--gain)' : 'var(--accent-navy)',
+                    }}
+                  >
+                    {noticesSource === 'live' ? 'Live' : 'Sample'}
+                  </span>
                 </h2>
                 <a
                   href="#notifications"

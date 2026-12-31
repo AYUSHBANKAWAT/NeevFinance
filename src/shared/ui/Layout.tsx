@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Facebook, Instagram, Linkedin, Mail, Menu, Phone, X } from 'lucide-react';
+import { Linkedin, Mail, Menu, X } from 'lucide-react';
 import { MarketTickerBar } from '../../features/markets';
 import { envConfig } from '../config/env';
 import { siteConfig } from '../config/siteConfig';
@@ -16,14 +16,11 @@ const primaryNav: { id: SectionId; label: string }[] = [
   { id: 'products', label: 'Products' },
   { id: 'notifications', label: 'Updates' },
   { id: 'calculators', label: 'Calculators' },
-  { id: 'global', label: 'Global' },
   { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' },
 ];
 
 const socialIcons = {
-  Facebook,
-  Instagram,
   LinkedIn: Linkedin,
 };
 
@@ -122,14 +119,6 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
               </span>
             )}
             <a
-              href="#portal"
-              onClick={(e) => handleNavClick(e, 'portal')}
-              aria-current={activeSection === 'portal' ? 'location' : undefined}
-              className="hidden sm:inline-flex btn-outline-navy whitespace-nowrap"
-            >
-              Login
-            </a>
-            <a
               href="#contact"
               onClick={(e) => handleNavClick(e, 'contact')}
               className="hidden sm:inline-flex items-center whitespace-nowrap px-4 py-2 text-sm font-bold text-white rounded-[10px] transition-[transform,filter] duration-150 hover:brightness-105"
@@ -182,15 +171,6 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                 <span>{item.label}</span>
               </a>
             ))}
-            <a
-              href="#portal"
-              onClick={(e) => handleNavClick(e, 'portal')}
-              aria-current={activeSection === 'portal' ? 'location' : undefined}
-              className="py-3.5 type-body font-bold"
-              style={{ color: 'var(--accent)', borderColor: 'var(--border)' }}
-            >
-              Login / Portal
-            </a>
           </div>
         </nav>
       )}
@@ -221,13 +201,6 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
 
               <div className="mt-6 flex flex-col gap-2 type-sm tabular-nums" style={{ color: 'var(--ink-on-dark-muted)' }}>
                 <p>{siteConfig.headquarters}</p>
-                <a
-                  href={siteConfig.phoneHref}
-                  className="inline-flex items-center gap-2 w-fit transition-colors duration-150 hover:text-white"
-                >
-                  <Phone size={15} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
-                  {siteConfig.phone}
-                </a>
                 <a
                   href={`mailto:${siteConfig.contactEmail}`}
                   className="inline-flex items-center gap-2 w-fit transition-colors duration-150 hover:text-white"
@@ -271,7 +244,6 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                     { id: 'products' as SectionId, label: 'Products and services' },
                     { id: 'notifications' as SectionId, label: 'Updates and forms' },
                     { id: 'calculators' as SectionId, label: 'Financial calculators' },
-                    { id: 'global' as SectionId, label: 'Global and NRI desk' },
                   ].map((link) => (
                     <li key={link.id}>
                       <a
@@ -293,9 +265,9 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                 </h3>
                 <ul className="mt-4 flex flex-col gap-2.5 list-none p-0 m-0">
                   {[
-                    { id: 'about' as SectionId, label: 'About Komal Sharma' },
+                    { id: 'about' as SectionId, label: 'About CA Anmol Jain' },
                     { id: 'portal' as SectionId, label: 'Client login' },
-                    { id: 'contact' as SectionId, label: 'Contact Thane office' },
+                    { id: 'contact' as SectionId, label: 'Contact us' },
                   ].map((link) => (
                     <li key={link.id}>
                       <a
@@ -310,13 +282,13 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                   ))}
                   <li>
                     <a
-                      href={siteConfig.fundzBazarLoginUrl}
+                      href={siteConfig.partnerLoginUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="type-sm transition-colors duration-150 hover:text-white"
                       style={{ color: 'var(--ink-on-dark-muted)' }}
                     >
-                      FundzBazar sign in
+                      FundsIndia sign in
                     </a>
                   </li>
                 </ul>

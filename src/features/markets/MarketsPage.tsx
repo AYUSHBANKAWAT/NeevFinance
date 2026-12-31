@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react';
 import type { SectionId } from '../../shared/types/routes';
 import {
-  activityData,
+  activityData as defaultActivityData,
   defaultAsOfLabel,
-  indicesTableData,
+  indicesTableData as defaultIndicesTableData,
   majorIndices as defaultIndices,
-  moversData,
-  week52Data,
+  moversData as defaultMoversData,
+  week52Data as defaultWeek52Data,
   type Exchange,
   type IndexSummary,
   type MarketTableRow,
+  type MarketTablesPayload,
 } from './data';
 import { fetchMarketSnapshot } from './marketService';
 
@@ -137,6 +138,12 @@ function MarketStatCard({
 
 export function MarketsPage({ onNavigate }: { onNavigate?: (section: SectionId) => void }) {
   const [indices, setIndices] = useState<IndexSummary[]>(defaultIndices);
+  const [tables, setTables] = useState<MarketTablesPayload>({
+    movers: defaultMoversData,
+    week52: defaultWeek52Data,
+    indicesTable: defaultIndicesTableData,
+    activity: defaultActivityData,
+  });
   const [asOf, setAsOf] = useState<string>(defaultAsOfLabel);
   const [source, setSource] = useState<'sample' | 'live'>('sample');
 
@@ -158,6 +165,9 @@ export function MarketsPage({ onNavigate }: { onNavigate?: (section: SectionId) 
       setIndices(res.payload.indices);
       setAsOf(res.payload.asOf);
       setSource(res.source);
+      if (res.payload.tables) {
+        setTables(res.payload.tables);
+      }
     });
     return () => {
       active = false;
@@ -191,8 +201,8 @@ export function MarketsPage({ onNavigate }: { onNavigate?: (section: SectionId) 
             <p className="mt-3 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
               Major Indian indices, top movers, 52-week levels, global benchmarks, and volume activity at a glance.
               {source === 'sample'
-                ? ' Displaying illustrative sample figures for UI preview — connect a licensed market feed API before treating values as live.'
-                : ''}
+                ? ' Displaying illustrative sample figures — live /api/markets endpoint is unreachable in this preview.'
+                : ' Delayed/EOD quotes fetched via /api/markets (cached 2 min).'}
             </p>
           </div>
 
@@ -255,7 +265,7 @@ export function MarketsPage({ onNavigate }: { onNavigate?: (section: SectionId) 
             onTabChange={(id) => setMoversTab(id as 'gainers' | 'losers')}
             col1Label="LTP"
             col2Label="Volume"
-            rows={moversData[moversEx][moversTab]}
+            rows={tables.movers[moversEx][moversTab]}
             exchange={moversEx}
             onExchangeChange={setMoversEx}
           />
@@ -270,7 +280,7 @@ export function MarketsPage({ onNavigate }: { onNavigate?: (section: SectionId) 
             onTabChange={(id) => setW52Tab(id as 'highs' | 'lows')}
             col1Label="LTP"
             col2Label="52W Level"
-            rows={week52Data[w52Ex][w52Tab]}
+            rows={tables.week52[w52Ex][w52Tab]}
             exchange={w52Ex}
             onExchangeChange={setW52Ex}
           />
@@ -285,7 +295,7 @@ export function MarketsPage({ onNavigate }: { onNavigate?: (section: SectionId) 
             onTabChange={(id) => setIdxTab(id as 'indian' | 'global')}
             col1Label="Last"
             col2Label="Prev. Close"
-            rows={indicesTableData[idxTab]}
+            rows={tables.indicesTable[idxTab]}
           />
 
           <MarketStatCard
@@ -298,7 +308,7 @@ export function MarketsPage({ onNavigate }: { onNavigate?: (section: SectionId) 
             onTabChange={(id) => setActTab(id as 'volume' | 'value')}
             col1Label="LTP"
             col2Label={actTab === 'volume' ? 'Volume' : 'Turnover'}
-            rows={activityData[actEx][actTab]}
+            rows={tables.activity[actEx][actTab]}
             exchange={actEx}
             onExchangeChange={setActEx}
           />

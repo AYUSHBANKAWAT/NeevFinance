@@ -7,7 +7,6 @@ import { MarketsPage } from './features/markets';
 import { ProductsPage } from './features/products';
 import { NotificationsPage } from './features/notifications';
 import { CalculatorsPage } from './features/calculators';
-import { GlobalPage } from './features/global-desk';
 import { AboutPage } from './features/about';
 import { PortalPage } from './features/portal';
 import { ContactPage } from './features/contact';
@@ -101,29 +100,23 @@ export function App() {
 
       <section id="calculators" style={{ backgroundColor: 'var(--bg)' }}>
         <ErrorBoundary moduleName="Calculators">
-          <CalculatorsPage />
+          <CalculatorsPage onNavigate={scrollToSection} />
         </ErrorBoundary>
       </section>
 
-      <section id="global" style={{ backgroundColor: 'var(--surface-subtle)' }}>
-        <ErrorBoundary moduleName="Global desk">
-          <GlobalPage onNavigate={scrollToSection} />
-        </ErrorBoundary>
-      </section>
-
-      <section id="about" style={{ backgroundColor: 'var(--bg)' }}>
+      <section id="about" style={{ backgroundColor: 'var(--surface-subtle)' }}>
         <ErrorBoundary moduleName="About">
           <AboutPage onNavigate={scrollToSection} />
         </ErrorBoundary>
       </section>
 
-      <section id="portal" style={{ backgroundColor: 'var(--surface-subtle)' }}>
+      <section id="portal" style={{ backgroundColor: 'var(--bg)' }}>
         <ErrorBoundary moduleName="Portal preview">
           <PortalPage />
         </ErrorBoundary>
       </section>
 
-      <section id="contact" style={{ backgroundColor: 'var(--bg)' }}>
+      <section id="contact" style={{ backgroundColor: 'var(--surface-subtle)' }}>
         <ErrorBoundary moduleName="Contact">
           <ContactPage />
         </ErrorBoundary>

@@ -17,17 +17,17 @@ export function PortalPage() {
                 Client portal sign in
               </h2>
               <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-                Existing FundzBazar investors can sign in directly on the official partner portal to track live mutual fund, SIP, and insurance portfolios.
+                Existing FundsIndia investors can sign in directly on the official partner portal to track live mutual fund, SIP, and insurance portfolios.
               </p>
 
               <div className="mt-7">
                 <a
-                  href={siteConfig.fundzBazarLoginUrl}
+                  href={siteConfig.partnerLoginUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  FundzBazar client sign in
+                  FundsIndia client sign in
                   <ExternalLink size={16} strokeWidth={2} />
                 </a>
               </div>
@@ -42,12 +42,12 @@ export function PortalPage() {
                 <span>Official partner authentication</span>
               </div>
               <p className="mt-3 type-sm" style={{ color: 'var(--ink-muted)' }}>
-                For your security, this site never collects portal passwords. All sign-ins happen directly on fundzbazar.com.
+                For your security, this site never collects portal passwords. All sign-ins happen directly on fundsindia.com.
               </p>
               <ul className="mt-5 flex flex-col gap-2.5 pl-5 type-sm" style={{ color: 'var(--ink)' }}>
                 <li>Real-time mutual fund, SIP, and insurance visibility</li>
                 <li>Consolidated holdings and capital gains statements</li>
-                <li>Web and mobile access via Prudent FundzBazar</li>
+                <li>Web and mobile access via FundsIndia</li>
               </ul>
             </div>
           </div>
@@ -66,17 +66,17 @@ export function PortalPage() {
                 Client login and dashboard preview
               </h2>
               <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-                Existing FundzBazar investors can sign in directly below to track live mutual fund and insurance portfolios. In development mode, you can also open the read-only sample dashboard to preview consolidated reporting.
+                Existing FundsIndia investors can sign in directly below to track live mutual fund and insurance portfolios. In development mode, you can also open the read-only sample dashboard to preview consolidated reporting.
               </p>
 
               <div className="mt-7">
                 <a
-                  href={siteConfig.fundzBazarLoginUrl}
+                  href={siteConfig.partnerLoginUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-primary"
                 >
-                  FundzBazar client sign in
+                  FundsIndia client sign in
                   <ExternalLink size={16} strokeWidth={2} />
                 </a>
               </div>

@@ -1,6 +1,8 @@
+import type { SectionId } from '../../shared/types/routes';
 import { CalculatorWorkbench } from './CalculatorWorkbench';
+import { TestimonialsSection } from './TestimonialsSection';
 
-export function CalculatorsPage() {
+export function CalculatorsPage({ onNavigate }: { onNavigate?: (section: SectionId) => void }) {
   return (
     <div className="py-20 sm:py-24">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
@@ -61,6 +63,8 @@ export function CalculatorsPage() {
             </table>
           </div>
         </section>
+
+        <TestimonialsSection onNavigate={onNavigate} />
       </div>
     </div>
   );

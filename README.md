@@ -23,7 +23,7 @@ src/
 │   ├── calculators/         # Pure math.ts + SIP, Step-Up SIP, SWP, Retirement
 │   ├── global-desk/         # NRI, NRE/NRO/PIS, GIFT City & DTAA reference
 │   ├── about/               # Principles, founder profile, partner credentials
-│   ├── portal/              # Official FundzBazar link (+ dev-only read-only preview)
+│   ├── portal/              # Official FundsIndia link (+ dev-only read-only preview)
 │   └── contact/             # Offices & validated local inquiry form
 ├── App.tsx                  # Hash-scroll layout with ErrorBoundary per section
 ├── index.css                # Tailwind v4 + DESIGN.md CSS variables + controls
@@ -38,7 +38,7 @@ tests/
 | :--- | :--- | :--- |
 | Env file | `.env.development` (override with `.env.development.local`) | `.env.production` (override with `.env.production.local`) |
 | `VITE_APP_ENV` | `development` | `production` |
-| `VITE_ENABLE_DEMO_PORTAL` | `true` (shows read-only sample dashboard button) | `false` (shows only official FundzBazar sign-in) |
+| `VITE_ENABLE_DEMO_PORTAL` | `true` (shows read-only sample dashboard button) | `false` (shows only official FundsIndia sign-in) |
 | `VITE_ENABLE_DEV_BANNER` | `true` (shows `DEV` badge in header) | `false` |
 | CI workflow | `.github/workflows/ci-dev.yml` (`environment: development`) | `.github/workflows/ci-prod.yml` (`environment: production`) |
 | Vercel deployment | Preview deployment (`dev` branch) | Production deployment (`main` branch) |

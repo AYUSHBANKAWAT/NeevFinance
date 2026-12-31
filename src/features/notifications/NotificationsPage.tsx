@@ -94,9 +94,9 @@ export function NotificationsPage() {
             Centralized read-only log of RBI monetary policy updates, SEBI circulars, Union Budget and tax checkpoints, AMFI reminders, and FEMA/NRI guidance.
             {feedSource === 'demo'
               ? envConfig.isDev
-                ? ' Showing illustrative reference entries until VITE_NOTIFICATIONS_API_URL is configured.'
+                ? ' Showing illustrative reference entries (live feeds load via /api/notifications).'
                 : ' Showing reference regulatory entries.'
-              : ' Connected to live feed endpoint.'}
+              : ' Live updates fetched from SEBI, Economic Times Markets, LiveMint, and RBI RSS feeds.'}
           </p>
         </div>
 
@@ -224,6 +224,20 @@ export function NotificationsPage() {
                           <p className="mt-3 type-sm tabular-nums" style={{ color: 'var(--ink-muted)' }}>
                             Reference: {item.referenceCode} · Applies to: {item.impactArea}
                           </p>
+                          {item.sourceUrl && (
+                            <a
+                              href={item.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-3 inline-flex items-center gap-1.5 type-sm font-bold hover:underline"
+                              style={{ color: 'var(--accent)' }}
+                            >
+                              {item.authority === 'RBI' || item.authority === 'SEBI'
+                                ? `Read official ${item.authority} release`
+                                : `Read full ${item.authority} story`}
+                              <ExternalLink size={14} strokeWidth={2} />
+                            </a>
+                          )}
                         </div>
                       )}
                     </div>
@@ -269,7 +283,7 @@ export function NotificationsPage() {
               Investor downloads and forms
             </h3>
             <p className="mt-3 type-body" style={{ color: 'var(--ink-muted)' }}>
-              Direct access to KYC forms, NACH mandates, transaction slips, FATCA declarations, and tax reckoners via Neev Wealth Creators and Prudent Corporate.
+              Access KYC forms, pre-filled application documents, and portfolio downloads directly via your FundsIndia account.
             </p>
           </div>
 

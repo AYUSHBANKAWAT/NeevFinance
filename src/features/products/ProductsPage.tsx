@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Banknote,
   Building2,
-  Compass,
   ExternalLink,
   Globe2,
   Landmark,
@@ -17,6 +16,7 @@ import {
 import type { SectionId } from '../../shared/types/routes';
 import {
   productCategories,
+  productGroupThemes,
   products,
   type ProductCategory,
   type ProductIconKey,
@@ -24,7 +24,6 @@ import {
 } from './data';
 
 const iconMap: Record<ProductIconKey, LucideIcon> = {
-  compass: Compass,
   'shield-check': ShieldCheck,
   'pie-chart': PieChart,
   landmark: Landmark,
@@ -55,6 +54,28 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
     }
   }, [activeProduct]);
 
+  useEffect(() => {
+    if (!activeProduct) return;
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtmlOverflow = html.style.overflow;
+    const prevBodyOverflow = body.style.overflow;
+    const prevBodyPaddingRight = body.style.paddingRight;
+    const scrollbarWidth = window.innerWidth - html.clientWidth;
+
+    html.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    if (scrollbarWidth > 0) {
+      body.style.paddingRight = `${scrollbarWidth}px`;
+    }
+
+    return () => {
+      html.style.overflow = prevHtmlOverflow;
+      body.style.overflow = prevBodyOverflow;
+      body.style.paddingRight = prevBodyPaddingRight;
+    };
+  }, [activeProduct]);
+
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return products.filter((item) => {
@@ -65,7 +86,8 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
         item.shortTagline.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
         item.regulator.toLowerCase().includes(q) ||
-        item.whoItSuits.toLowerCase().includes(q);
+        item.whoItSuits.toLowerCase().includes(q) ||
+        item.categoryLabel.toLowerCase().includes(q);
       return matchesCategory && matchesQuery;
     });
   }, [selectedCategory, searchQuery]);
@@ -88,6 +110,8 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
     onNavigate?.(section);
   };
 
+  const activeDialogTheme = activeProduct ? productGroupThemes[activeProduct.category] : null;
+
   return (
     <div className="py-20 sm:py-24">
       <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
@@ -97,7 +121,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
               Products and wealth solutions
             </h2>
             <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-              Nine focused offerings covering AI-assisted planning, protection, investments, fixed income, UHNI mandates, global GIFT City access, P2P lending, and free loan comparisons. Select any tile to inspect details.
+              Eight focused offerings color-grouped by purpose: core investments, fixed income, UHNI &amp; GIFT City mandates, protection, and free loan comparisons. Select any tile to inspect details.
             </p>
           </div>
           <div className="w-full md:w-72 shrink-0">
@@ -115,103 +139,109 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                 backgroundColor: 'var(--surface)',
                 border: '1px solid var(--border)',
                 color: 'var(--ink)',
-                borderRadius: '2px',
+                borderRadius: '8px',
               }}
             />
           </div>
         </div>
 
-        {/* Category filter tabs */}
+        {/* Category filter tabs with matching group color dots */}
         <div role="tablist" aria-label="Product categories" className="tablist-scroller mt-8">
-          {productCategories.map((cat, idx) => (
-            <button
-              key={cat.id}
-              id={`prod-tab-${cat.id}`}
-              type="button"
-              role="tab"
-              aria-selected={selectedCategory === cat.id}
-              tabIndex={selectedCategory === cat.id ? 0 : -1}
-              onClick={() => setSelectedCategory(cat.id)}
-              onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className="tab-btn"
-            >
-              {cat.label}
-            </button>
-          ))}
+          {productCategories.map((cat, idx) => {
+            const isSelected = selectedCategory === cat.id;
+            const dotColor = cat.id === 'all' ? undefined : productGroupThemes[cat.id].dotColor;
+            return (
+              <button
+                key={cat.id}
+                id={`prod-tab-${cat.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                tabIndex={isSelected ? 0 : -1}
+                onClick={() => setSelectedCategory(cat.id)}
+                onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                className="tab-btn inline-flex items-center gap-2"
+              >
+                {dotColor && (
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: dotColor }}
+                  />
+                )}
+                {cat.label}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Balanced 3x3 Modular Tile Grid */}
+        {/* Balanced color-grouped 4x2 grid (2x4 on tablet, 1-col on mobile) */}
         <div
           role="tabpanel"
           aria-labelledby={`prod-tab-${selectedCategory}`}
-          className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+          className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
         >
           {filtered.length === 0 ? (
-            <p className="py-12 type-body" style={{ color: 'var(--ink-muted)' }}>
+            <p className="py-12 type-body sm:col-span-2 lg:col-span-4" style={{ color: 'var(--ink-muted)' }}>
               No matching products found. Clear your search filter to view all entries.
             </p>
           ) : (
-            filtered.map((item, idx) => {
+            filtered.map((item) => {
               const Icon = iconMap[item.icon];
-              const isDarkTile = Boolean(item.featured);
-              const isSubtleTile = !isDarkTile && idx % 3 === 1;
+              const theme = productGroupThemes[item.category];
+              const isDarkTile = Boolean(theme.isDark);
 
               return (
                 <article
                   key={item.id}
-                  className={`${isDarkTile ? 'on-dark' : ''} group p-6 sm:p-7 flex flex-col justify-between min-h-[268px] transition-[border-color,transform] duration-150 hover:-translate-y-0.5`}
+                  className={`${isDarkTile ? 'on-dark' : ''} group p-5 sm:p-6 flex flex-col justify-between min-h-[280px] transition-[border-color,transform,box-shadow] duration-150 hover:-translate-y-0.5`}
                   style={{
-                    backgroundColor: isDarkTile
-                      ? 'var(--surface-ink)'
-                      : isSubtleTile
-                        ? 'var(--surface-subtle)'
-                        : 'var(--surface)',
+                    backgroundColor: theme.cardBg,
                     color: isDarkTile ? 'var(--ink-on-dark)' : 'var(--ink)',
-                    border: isDarkTile ? '1px solid var(--border-dark)' : '1px solid var(--border)',
+                    border: `1px solid ${theme.cardBorder}`,
+                    borderTop: `3.5px solid ${theme.stripe}`,
                     borderRadius: '12px',
-                    boxShadow: isDarkTile ? '0 8px 24px rgba(0, 6, 82, 0.16)' : 'var(--shadow-card)',
+                    boxShadow: isDarkTile ? '0 10px 26px rgba(0, 6, 82, 0.16)' : 'var(--shadow-card)',
                   }}
                 >
                   <div>
-                    <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-start justify-between gap-3">
                       <span
                         aria-hidden="true"
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center"
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]"
                         style={{
-                          backgroundColor: isDarkTile
-                            ? 'rgba(200, 168, 102, 0.16)'
-                            : isSubtleTile
-                              ? 'var(--surface)'
-                              : 'var(--surface-subtle)',
-                          border: isDarkTile
-                            ? '1px solid rgba(200, 168, 102, 0.35)'
-                            : '1px solid var(--border)',
-                          color: isDarkTile ? 'var(--accent-brass)' : 'var(--accent)',
-                          borderRadius: '12px',
-                    boxShadow: isDarkTile ? '0 8px 24px rgba(0, 6, 82, 0.16)' : 'var(--shadow-card)',
+                          backgroundColor: theme.iconBg,
+                          border: `1px solid ${theme.cardBorder}`,
+                          color: theme.iconColor,
                         }}
                       >
-                        <Icon size={20} strokeWidth={1.75} />
+                        <Icon size={19} strokeWidth={1.85} />
                       </span>
                       <span
-                        className="type-sm font-medium text-right"
-                        style={{ color: isDarkTile ? 'var(--ink-on-dark-muted)' : 'var(--ink-muted)' }}
+                        className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold leading-tight text-right"
+                        style={{
+                          backgroundColor: theme.pillBg,
+                          color: theme.pillText,
+                        }}
                       >
-                        {item.regulator}
+                        {item.categoryLabel}
                       </span>
                     </div>
 
-                    <h3 className="mt-5 type-body font-bold" style={{ color: isDarkTile ? 'var(--ink-on-dark)' : 'var(--ink)' }}>
+                    <h3
+                      className="mt-4 type-body font-bold"
+                      style={{ color: isDarkTile ? 'var(--ink-on-dark)' : 'var(--ink)' }}
+                    >
                       {item.name}
                     </h3>
                     <p
-                      className="mt-2 type-sm"
-                      style={{ color: isDarkTile ? 'var(--accent-brass)' : 'var(--accent)' }}
+                      className="mt-1.5 text-xs font-semibold leading-snug"
+                      style={{ color: theme.accent }}
                     >
                       {item.shortTagline}
                     </p>
                     <p
-                      className="mt-3 type-sm"
+                      className="mt-2.5 text-xs sm:text-sm leading-relaxed"
                       style={{ color: isDarkTile ? 'var(--ink-on-dark-muted)' : 'var(--ink-muted)' }}
                     >
                       {item.summary}
@@ -219,15 +249,17 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                   </div>
 
                   <div
-                    className="mt-6 pt-4 flex items-center justify-between gap-3"
+                    className="mt-5 pt-3.5 flex items-center justify-between gap-2"
                     style={{
-                      borderTop: isDarkTile ? '1px solid var(--border-dark)' : '1px solid var(--border)',
+                      borderTop: isDarkTile
+                        ? '1px solid rgba(183, 194, 255, 0.2)'
+                        : `1px solid ${theme.cardBorder}`,
                     }}
                   >
                     <button
                       type="button"
                       onClick={() => setActiveProduct(item)}
-                      className="type-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors duration-150 hover:underline"
+                      className="text-xs sm:text-sm font-bold inline-flex items-center gap-1 cursor-pointer transition-colors duration-150 hover:underline"
                       style={{
                         background: 'transparent',
                         border: 0,
@@ -236,7 +268,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                       }}
                     >
                       View details
-                      <ArrowRight size={14} strokeWidth={2} />
+                      <ArrowRight size={13} strokeWidth={2} />
                     </button>
 
                     {item.actionUrl ? (
@@ -244,18 +276,18 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                         href={item.actionUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="type-sm font-semibold inline-flex items-center gap-1 hover:underline"
-                        style={{ color: 'var(--accent)' }}
+                        className="text-xs font-bold inline-flex items-center gap-1 hover:underline"
+                        style={{ color: theme.accent }}
                       >
                         {item.actionLabel ?? 'Open link'}
-                        <ExternalLink size={13} strokeWidth={2} />
+                        <ExternalLink size={12} strokeWidth={2} />
                       </a>
                     ) : (
                       <span
-                        className="type-sm tabular-nums"
-                        style={{ color: isDarkTile ? 'var(--ink-on-dark-muted)' : 'var(--ink-muted)' }}
+                        className="text-xs font-medium tabular-nums"
+                        style={{ color: isDarkTile ? 'var(--ink-on-dark-muted)' : 'var(--ink-subtle)' }}
                       >
-                        {item.horizon}
+                        {item.regulator}
                       </span>
                     )}
                   </div>
@@ -265,13 +297,13 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
           )}
         </div>
 
-        {/* Side-by-side responsive comparison table */}
+        {/* Side-by-side responsive comparison table with matching group color dots */}
         <section className="mt-20">
           <h3 id="product-comparison-caption" className="type-heading" style={{ color: 'var(--ink)' }}>
             Quick comparison across offerings
           </h3>
           <p className="mt-3 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-            Indicative minimums, horizons, liquidity profiles, and regulators across all nine product areas.
+            Indicative minimums, horizons, liquidity profiles, and regulators across all eight product areas.
           </p>
 
           <div
@@ -285,6 +317,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
               <thead>
                 <tr>
                   <th scope="col">Product</th>
+                  <th scope="col">Group</th>
                   <th scope="col">Typical minimum</th>
                   <th scope="col">Horizon</th>
                   <th scope="col">Liquidity</th>
@@ -292,19 +325,35 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                 </tr>
               </thead>
               <tbody>
-                {products.map((item) => (
-                  <tr key={item.id}>
-                    <th scope="row">{item.name}</th>
-                    <td data-label="Typical minimum" className="tabular-nums">
-                      {item.minimumIndicative}
-                    </td>
-                    <td data-label="Horizon" className="tabular-nums">
-                      {item.horizon}
-                    </td>
-                    <td data-label="Liquidity">{item.liquidity}</td>
-                    <td data-label="Regulator">{item.regulator}</td>
-                  </tr>
-                ))}
+                {products.map((item) => {
+                  const theme = productGroupThemes[item.category];
+                  return (
+                    <tr key={item.id}>
+                      <th scope="row">{item.name}</th>
+                      <td data-label="Group">
+                        <span
+                          className="inline-flex items-center gap-1.5 text-xs font-bold whitespace-nowrap"
+                          style={{ color: theme.isDark ? '#000652' : theme.accent }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="inline-block h-2 w-2 rounded-full shrink-0"
+                            style={{ backgroundColor: theme.dotColor }}
+                          />
+                          {item.categoryLabel}
+                        </span>
+                      </td>
+                      <td data-label="Typical minimum" className="tabular-nums">
+                        {item.minimumIndicative}
+                      </td>
+                      <td data-label="Horizon" className="tabular-nums">
+                        {item.horizon}
+                      </td>
+                      <td data-label="Liquidity">{item.liquidity}</td>
+                      <td data-label="Regulator">{item.regulator}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -320,16 +369,19 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
             setActiveProduct(null);
           }
         }}
-        className="w-[min(92vw,680px)] p-0 m-auto backdrop:bg-black/50"
+        className="w-[min(92vw,680px)] max-h-[90dvh] p-0 m-auto backdrop:bg-black/50 rounded-xl overflow-y-auto overscroll-contain"
         style={{
           backgroundColor: 'var(--surface)',
           color: 'var(--ink)',
           border: '1px solid var(--border)',
-          borderRadius: '2px',
+          borderTop: activeDialogTheme ? `4px solid ${activeDialogTheme.stripe}` : '1px solid var(--border)',
         }}
       >
-        {activeProduct && (() => {
+        {activeProduct && activeDialogTheme && (() => {
           const ActiveIcon = iconMap[activeProduct.icon];
+          const dialogAccent = activeDialogTheme.isDark ? '#242b6e' : activeDialogTheme.accent;
+          const dialogIconBg = activeDialogTheme.isDark ? 'rgba(0, 6, 82, 0.08)' : activeDialogTheme.iconBg;
+          const dialogIconColor = activeDialogTheme.isDark ? '#000652' : activeDialogTheme.iconColor;
           return (
             <div className="p-6 sm:p-8">
               <div
@@ -339,12 +391,11 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                 <div className="flex items-start gap-4">
                   <span
                     aria-hidden="true"
-                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center"
+                    className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px]"
                     style={{
-                      backgroundColor: 'var(--surface-subtle)',
+                      backgroundColor: dialogIconBg,
                       border: '1px solid var(--border)',
-                      color: 'var(--accent)',
-                      borderRadius: '10px',
+                      color: dialogIconColor,
                     }}
                   >
                     <ActiveIcon size={20} strokeWidth={1.75} />
@@ -353,7 +404,7 @@ export function ProductsPage({ onNavigate }: ProductsPageProps) {
                     <h3 className="type-heading" style={{ color: 'var(--ink)' }}>
                       {activeProduct.name}
                     </h3>
-                    <p className="mt-1 type-sm font-medium" style={{ color: 'var(--accent)' }}>
+                    <p className="mt-1 type-sm font-semibold" style={{ color: dialogAccent }}>
                       {activeProduct.categoryLabel} · {activeProduct.regulator}
                     </p>
                   </div>
