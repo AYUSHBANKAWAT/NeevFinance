@@ -35,7 +35,7 @@ const chartTabs: { id: ChartView; label: string }[] = [
 const whyBullets = [
   'Goal & risk-profile review before product selection',
   'Disciplined mix across mutual funds, debt & protection',
-  `Led by ${siteConfig.founderName} · CA (ICAI)`,
+  `AMFI-registered distributor (${siteConfig.arn})`,
 ];
 
 function GrowthCurvePanel({

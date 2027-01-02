@@ -33,16 +33,47 @@ let inFlightRequest: Promise<{
   source: 'demo' | 'live';
 }> | null = null;
 
-export function parseSavedIds(raw: string | null): string[] {
-  if (!raw) return [];
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed)
-      ? parsed.filter((item): item is string => typeof item === 'string' && item.length > 0)
-      : [];
-  } catch {
-    return [];
+export const NOTIFICATIONS_PER_PAGE = 5;
+
+export interface PaginationResult<T> {
+  pageItems: T[];
+  currentPage: number;
+  totalPages: number;
+  startIndex: number;
+  endIndex: number;
+  totalItems: number;
+}
+
+export function paginateItems<T>(
+  items: readonly T[],
+  requestedPage: number,
+  pageSize = NOTIFICATIONS_PER_PAGE
+): PaginationResult<T> {
+  const safeSize = Math.max(1, Math.floor(pageSize) || NOTIFICATIONS_PER_PAGE);
+  const totalItems = items.length;
+  if (totalItems === 0) {
+    return {
+      pageItems: [],
+      currentPage: 1,
+      totalPages: 1,
+      startIndex: 0,
+      endIndex: 0,
+      totalItems: 0,
+    };
   }
+  const totalPages = Math.ceil(totalItems / safeSize);
+  const rawPage = Math.floor(requestedPage);
+  const currentPage = Math.min(Math.max(1, Number.isFinite(rawPage) ? rawPage : 1), totalPages);
+  const offset = (currentPage - 1) * safeSize;
+  const pageItems = items.slice(offset, offset + safeSize);
+  return {
+    pageItems,
+    currentPage,
+    totalPages,
+    startIndex: offset + 1,
+    endIndex: offset + pageItems.length,
+    totalItems,
+  };
 }
 
 function isNonEmptyString(value: unknown): value is string {

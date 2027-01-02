@@ -16,9 +16,9 @@ export const SECTION_ORDER: readonly SectionId[] = [
   'why-us',
   'markets',
   'products',
-  'notifications',
   'calculators',
   'about',
+  'notifications',
   'portal',
   'contact',
 ];

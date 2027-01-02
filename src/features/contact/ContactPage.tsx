@@ -3,13 +3,11 @@ import {
   AlertCircle,
   CheckCircle2,
   ExternalLink,
-  Linkedin,
   Loader2,
-  Mail,
-  MapPin,
+  ShieldCheck,
 } from 'lucide-react';
 import { envConfig } from '../../shared/config/env';
-import { leaderProfile } from '../about/data';
+import { siteConfig } from '../../shared/config/siteConfig';
 import { offices } from './data';
 import { submitInquiryToGoogleForm } from './googleFormService';
 
@@ -63,7 +61,7 @@ export function ContactPage() {
               Get in touch with us
             </h2>
             <p className="mt-4 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-              Reach {leaderProfile.name} directly for mutual funds, insurance reviews, fixed deposits, bonds, PMS/AIF, Smallcase, or goal-based financial planning.
+              Connect with {siteConfig.brandName} for mutual fund distribution, SIP transactions, portfolio servicing, onboarding, KYC assistance, or periodic reviews.
               {isGoogleFormReady
                 ? ' Submissions are recorded securely via Google Forms.'
                 : ' Google Form endpoint is not configured yet, so submitting logs a local on-screen confirmation.'}
@@ -71,43 +69,19 @@ export function ContactPage() {
 
             <div className="mt-8 pt-6 flex flex-col gap-4 type-body" style={{ borderTop: '1px solid var(--border)' }}>
               <div className="flex items-start gap-3">
-                <MapPin size={18} strokeWidth={1.75} className="mt-1 shrink-0" style={{ color: 'var(--accent)' }} />
+                <ShieldCheck size={18} strokeWidth={1.85} className="mt-1 shrink-0" style={{ color: 'var(--accent)' }} />
                 <div>
                   <p className="font-semibold" style={{ color: 'var(--ink)' }}>
-                    {leaderProfile.name} · {leaderProfile.headline}
+                    {siteConfig.brandName} · {siteConfig.arn}
                   </p>
                   <p className="type-sm mt-0.5" style={{ color: 'var(--ink-muted)' }}>
-                    Partner, Mittal Pankaj &amp; Co · {leaderProfile.location}
+                    {siteConfig.founderCredential} · Established {siteConfig.established} · {siteConfig.clientBase}
                   </p>
                 </div>
               </div>
-              <a
-                href={`mailto:${leaderProfile.email}`}
-                className="flex items-center gap-3 hover:underline"
-                style={{ color: 'var(--ink)' }}
-              >
-                <Mail size={18} strokeWidth={1.75} className="shrink-0" style={{ color: 'var(--accent)' }} />
-                <span>{leaderProfile.email}</span>
-              </a>
-            </div>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a
-                href={leaderProfile.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 type-sm font-semibold transition-[border-color,color] duration-150 hover:border-[#0158a7]"
-                style={{
-                  backgroundColor: 'var(--surface)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--ink)',
-                  borderRadius: '8px',
-                }}
-              >
-                <Linkedin size={16} strokeWidth={1.9} style={{ color: 'var(--accent)' }} />
-                <span>Connect on LinkedIn</span>
-                <ExternalLink size={14} strokeWidth={1.9} style={{ color: 'var(--ink-muted)' }} />
-              </a>
+              <p className="text-xs leading-relaxed" style={{ color: 'var(--ink-subtle)' }}>
+                {siteConfig.disclaimerNote}
+              </p>
             </div>
           </div>
 
@@ -120,19 +94,9 @@ export function ContactPage() {
                     {submitOutcome === 'submitted' ? 'Inquiry sent' : 'Inquiry captured locally'}
                   </h3>
                   <p className="mt-3 type-body prose-measure" style={{ color: 'var(--ink-muted)' }}>
-                    {submitOutcome === 'submitted' ? (
-                      <>
-                        Thank you, {name}. Your {topic.toLowerCase()} inquiry has been sent to our Google Form. You can also email{' '}
-                      </>
-                    ) : (
-                      <>
-                        Thank you, {name}. Google Form settings are not connected yet, so this {topic.toLowerCase()} inquiry stayed in this session. You can email{' '}
-                      </>
-                    )}
-                    <a href={`mailto:${leaderProfile.email}`} className="font-semibold underline" style={{ color: 'var(--accent)' }}>
-                      {leaderProfile.email}
-                    </a>{' '}
-                    or connect with {leaderProfile.name} on LinkedIn.
+                    {submitOutcome === 'submitted'
+                      ? `Thank you, ${name}. Your ${topic.toLowerCase()} inquiry has been sent to our Google Form.`
+                      : `Thank you, ${name}. Google Form settings are not connected yet, so this ${topic.toLowerCase()} inquiry stayed in this session.`}
                   </p>
                   <button
                     type="button"
@@ -152,7 +116,6 @@ export function ContactPage() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                  {/* Hidden honeypot field to deter simple automated spam */}
                   <div
                     aria-hidden="true"
                     style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, overflow: 'hidden' }}
@@ -179,12 +142,7 @@ export function ContactPage() {
                       }}
                     >
                       <AlertCircle size={17} strokeWidth={2} className="mt-0.5 shrink-0" />
-                      <span>
-                        {submitError}{' '}
-                        <a href={`mailto:${leaderProfile.email}`} className="font-semibold underline">
-                          {leaderProfile.email}
-                        </a>
-                      </span>
+                      <span>{submitError}</span>
                     </div>
                   )}
 
@@ -258,11 +216,11 @@ export function ContactPage() {
                         style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '6px' }}
                       >
                         <option>Mutual funds and SIP</option>
+                        <option>Portfolio servicing and periodic review</option>
+                        <option>Onboarding, KYC and nomination</option>
                         <option>Insurance review</option>
-                        <option>Fixed deposits, bonds and LiquiLoans</option>
-                        <option>PMS, AIF and Smallcase</option>
-                        <option>Tax optimization and financial planning</option>
-                        <option>Auditing and assurance</option>
+                        <option>Fixed deposits, bonds and P2P</option>
+                        <option>Loans comparison</option>
                       </select>
                     </div>
                   </div>
@@ -278,7 +236,7 @@ export function ContactPage() {
                       maxLength={2000}
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Share your financial goal or product question."
+                      placeholder="Share your mutual fund, SIP, or investor servicing question."
                       className="w-full px-3.5 py-2.5 type-body resize-y"
                       style={{ backgroundColor: 'var(--bg)', border: '1px solid var(--border)', color: 'var(--ink)', borderRadius: '6px' }}
                     />
@@ -300,7 +258,7 @@ export function ContactPage() {
 
         <section className="mt-20">
           <h3 className="type-heading" style={{ color: 'var(--ink)' }}>
-            Practice and platform partner details
+            Firm and platform partner details
           </h3>
           <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10" style={{ borderTop: '1px solid var(--border)' }}>
             {offices.map((office) => (
@@ -312,19 +270,21 @@ export function ContactPage() {
                 </div>
                 <div className="mt-4 flex flex-col gap-1 type-sm tabular-nums" style={{ color: 'var(--ink)' }}>
                   {office.phone && <span>{office.phone}</span>}
-                  <a href={`mailto:${office.email}`} className="hover:underline w-fit" style={{ color: 'var(--ink)' }}>
-                    {office.email}
-                  </a>
+                  {office.email && (
+                    <a href={`mailto:${office.email}`} className="hover:underline w-fit" style={{ color: 'var(--ink)' }}>
+                      {office.email}
+                    </a>
+                  )}
                   {office.linkHref && office.linkLabel && (
                     <a
                       href={office.linkHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                      target={office.linkHref.startsWith('#') ? undefined : '_blank'}
+                      rel={office.linkHref.startsWith('#') ? undefined : 'noopener noreferrer'}
                       className="inline-flex items-center gap-1 font-semibold w-fit hover:underline mt-0.5"
                       style={{ color: 'var(--accent)' }}
                     >
                       {office.linkLabel}
-                      <ExternalLink size={13} strokeWidth={2} />
+                      {!office.linkHref.startsWith('#') && <ExternalLink size={13} strokeWidth={2} />}
                     </a>
                   )}
                 </div>

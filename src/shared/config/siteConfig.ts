@@ -1,22 +1,16 @@
 export const siteConfig = {
-  brandName: 'Neev Wealth Creators',
+  brandName: 'SJ Investments',
   tagline: 'Beyond Banking',
-  founderName: 'CA Anmol Jain',
-  founderCredential: 'Practicing Chartered Accountant',
-  founderFirm: 'Mittal Pankaj & Co',
-  founderLocation: 'Delhi, India',
-  linkedinUrl: 'https://www.linkedin.com/in/anmol-jain-6546301a0/',
-  mission: 'To build an affordable wealth creation platform for clients across industries.',
-  vision: 'Creating value, managing risk and facilitating growth.',
-  contactEmail: 'anmolj207@gmail.com',
-  headquarters: 'Partner, Mittal Pankaj & Co · Delhi, India',
+  founderCredential: 'AMFI-registered Mutual Fund Distributor',
+  arn: 'ARN-111000',
+  established: '2016',
+  clientBase: '125+ clients',
+  credentialsAsOf: '31st December 2026',
+  mission:
+    'Promoting financial awareness, responsible financial habits, and consistent client servicing since 2016.',
+  vision: 'Earning money creates a living, but understanding money can transform a life.',
+  headquarters: 'AMFI-registered Mutual Fund Distributor · ARN: 111000',
   partnerLoginUrl: 'https://www.fundsindia.com/login',
-  socials: [
-    {
-      label: 'LinkedIn',
-      href: 'https://www.linkedin.com/in/anmol-jain-6546301a0/',
-    },
-  ],
   platformPartner: {
     name: 'Wealth India Financial Services Pvt. Ltd. (FundsIndia)',
     shortName: 'FundsIndia',
@@ -33,9 +27,9 @@ export const siteConfig = {
     email: 'contact@fundsindia.com',
   },
   disclaimerNote:
-    'Disclaimer: Mutual funds and securities investments are subject to market risks. Past performance does not indicate future performance of the schemes of the fund. Please read offer documents carefully before investing.',
+    'Mutual fund investments are subject to market risks, read all scheme related documents carefully before investing.',
   regulatoryFooter:
-    'CA Anmol Jain, Practicing Chartered Accountant (Partner, Mittal Pankaj & Co · Delhi, India). Technology partner: Wealth India Financial Services Pvt. Ltd. / FundsIndia (ARN-69583, SEBI INZ000241638, INA200002429, INH000015570, IN-DP-795-2025).',
+    'SJ Investments is an AMFI-registered Mutual Fund Distributor (ARN: 111000). The firm acts in the capacity of a mutual fund distributor and is not holding itself out as a SEBI-registered Investment Adviser. Technology partner: Wealth India Financial Services Pvt. Ltd. / FundsIndia (ARN-69583, SEBI INZ000241638, INA200002429, INH000015570, IN-DP-795-2025).',
 };
 
 export const investorForms = [

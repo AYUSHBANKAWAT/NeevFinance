@@ -70,19 +70,69 @@ test('resolveEnvConfig separates development and production safely', async () =>
   assert.equal(isAllowedFeedUrl('https://cdn.example.com/notices.json'), 'https://cdn.example.com/notices.json');
 });
 
-test('parseSavedIds rejects corrupted or non-array localStorage JSON', async () => {
-  const { parseSavedIds } = await loadModule(
+test('paginateItems caps pages at 5 records and clamps page bounds', async () => {
+  const { paginateItems, NOTIFICATIONS_PER_PAGE } = await loadModule(
     'src/features/notifications/feedService.ts',
-    'feed-storage.mjs'
+    'feed-pagination.mjs'
   );
 
-  assert.deepEqual(parseSavedIds(null), []);
-  assert.deepEqual(parseSavedIds(''), []);
-  assert.deepEqual(parseSavedIds('{invalid json'), []);
-  assert.deepEqual(parseSavedIds('{}'), []);
-  assert.deepEqual(parseSavedIds('123'), []);
-  assert.deepEqual(parseSavedIds('null'), []);
-  assert.deepEqual(parseSavedIds('["a", 42, "", null, "b"]'), ['a', 'b']);
+  assert.equal(NOTIFICATIONS_PER_PAGE, 5);
+
+  // Empty input
+  assert.deepEqual(paginateItems([], 1), {
+    pageItems: [],
+    currentPage: 1,
+    totalPages: 1,
+    startIndex: 0,
+    endIndex: 0,
+    totalItems: 0,
+  });
+
+  // Exactly 5 records stays on 1 page
+  const five = ['a', 'b', 'c', 'd', 'e'];
+  assert.deepEqual(paginateItems(five, 1), {
+    pageItems: five,
+    currentPage: 1,
+    totalPages: 1,
+    startIndex: 1,
+    endIndex: 5,
+    totalItems: 5,
+  });
+
+  // 12 records split into 5, 5, 2 with clamping
+  const twelve = Array.from({ length: 12 }, (_, idx) => idx + 1);
+  assert.deepEqual(paginateItems(twelve, 1), {
+    pageItems: [1, 2, 3, 4, 5],
+    currentPage: 1,
+    totalPages: 3,
+    startIndex: 1,
+    endIndex: 5,
+    totalItems: 12,
+  });
+  assert.deepEqual(paginateItems(twelve, 2), {
+    pageItems: [6, 7, 8, 9, 10],
+    currentPage: 2,
+    totalPages: 3,
+    startIndex: 6,
+    endIndex: 10,
+    totalItems: 12,
+  });
+  assert.deepEqual(paginateItems(twelve, 99), {
+    pageItems: [11, 12],
+    currentPage: 3,
+    totalPages: 3,
+    startIndex: 11,
+    endIndex: 12,
+    totalItems: 12,
+  });
+  assert.deepEqual(paginateItems(twelve, 0), {
+    pageItems: [1, 2, 3, 4, 5],
+    currentPage: 1,
+    totalPages: 3,
+    startIndex: 1,
+    endIndex: 5,
+    totalItems: 12,
+  });
 });
 
 test('fetchNotifications validates schema and content-type and falls back cleanly', async () => {

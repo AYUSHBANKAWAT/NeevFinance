@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Linkedin, Mail, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { MarketTickerBar } from '../../features/markets';
 import { envConfig } from '../config/env';
 import { siteConfig } from '../config/siteConfig';
@@ -14,15 +14,11 @@ interface LayoutProps {
 const primaryNav: { id: SectionId; label: string }[] = [
   { id: 'markets', label: 'Markets' },
   { id: 'products', label: 'Products' },
-  { id: 'notifications', label: 'Updates' },
   { id: 'calculators', label: 'Calculators' },
   { id: 'about', label: 'About' },
+  { id: 'notifications', label: 'Updates' },
   { id: 'contact', label: 'Contact' },
 ];
-
-const socialIcons = {
-  LinkedIn: Linkedin,
-};
 
 export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
   const [scrolled, setScrolled] = useState(false);
@@ -201,35 +197,9 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
 
               <div className="mt-6 flex flex-col gap-2 type-sm tabular-nums" style={{ color: 'var(--ink-on-dark-muted)' }}>
                 <p>{siteConfig.headquarters}</p>
-                <a
-                  href={`mailto:${siteConfig.contactEmail}`}
-                  className="inline-flex items-center gap-2 w-fit transition-colors duration-150 hover:text-white"
-                >
-                  <Mail size={15} strokeWidth={1.75} style={{ color: 'var(--accent-brass)' }} />
-                  {siteConfig.contactEmail}
-                </a>
-              </div>
-
-              <div className="mt-6 flex items-center gap-3">
-                {siteConfig.socials.map((social) => {
-                  const Icon = socialIcons[social.label as keyof typeof socialIcons];
-                  return (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={social.label}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full transition-[color,border-color,background-color] duration-150 hover:text-white hover:bg-white/10"
-                      style={{
-                        border: '1px solid var(--border-dark)',
-                        color: 'var(--ink-on-dark-muted)',
-                      }}
-                    >
-                      <Icon size={16} strokeWidth={1.75} />
-                    </a>
-                  );
-                })}
+                <p>
+                  Established {siteConfig.established} · {siteConfig.clientBase}
+                </p>
               </div>
             </div>
 
@@ -242,8 +212,8 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                   {[
                     { id: 'markets' as SectionId, label: 'Share market pulse' },
                     { id: 'products' as SectionId, label: 'Products and services' },
-                    { id: 'notifications' as SectionId, label: 'Updates and forms' },
                     { id: 'calculators' as SectionId, label: 'Financial calculators' },
+                    { id: 'notifications' as SectionId, label: 'Updates and forms' },
                   ].map((link) => (
                     <li key={link.id}>
                       <a
@@ -265,7 +235,7 @@ export function Layout({ activeSection, onNavigate, children }: LayoutProps) {
                 </h3>
                 <ul className="mt-4 flex flex-col gap-2.5 list-none p-0 m-0">
                   {[
-                    { id: 'about' as SectionId, label: 'About CA Anmol Jain' },
+                    { id: 'about' as SectionId, label: 'About SJ Investments' },
                     { id: 'portal' as SectionId, label: 'Client login' },
                     { id: 'contact' as SectionId, label: 'Contact us' },
                   ].map((link) => (

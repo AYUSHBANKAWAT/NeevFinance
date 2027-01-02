@@ -1,1 +1,1 @@
-export { AboutPage, default } from './AboutPage';
+export { AboutPage, TechnologyPlatformSection, default } from './AboutPage';

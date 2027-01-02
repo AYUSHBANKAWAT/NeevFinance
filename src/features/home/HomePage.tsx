@@ -5,8 +5,6 @@ import {
   Building2,
   Compass,
   Landmark,
-  Linkedin,
-  Mail,
   PieChart,
   ShieldCheck,
 } from 'lucide-react';
@@ -54,9 +52,9 @@ const coreServices = [
 ];
 
 const firmFacts = [
-  { label: 'Qualification', value: 'CA (ICAI)' },
-  { label: 'Current role', value: 'Partner' },
-  { label: 'Prior experience', value: 'EY · 3+ yrs' },
+  { label: 'Established', value: '2016' },
+  { label: 'Client base', value: '125+' },
+  { label: 'AMFI registered', value: 'ARN-111000' },
   { label: 'Platform partner', value: 'FundsIndia' },
 ];
 
@@ -96,7 +94,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
               color: 'var(--accent-navy)',
             }}
           >
-            {siteConfig.founderName} · {siteConfig.founderCredential}
+            {siteConfig.founderCredential} · {siteConfig.arn}
           </span>
 
           <h1 className="mt-5 type-hero hero-rise" style={{ color: 'var(--ink)' }}>
@@ -115,25 +113,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
             <button type="button" onClick={() => onNavigate('products')} className="btn-outline-navy px-5 min-h-[2.75rem]">
               Explore products
             </button>
-          </div>
-
-          <div
-            className="hero-rise-delay mt-6 flex flex-wrap justify-center gap-6 type-sm tabular-nums"
-            style={{ color: 'var(--ink-muted)' }}
-          >
-            <a href={`mailto:${siteConfig.contactEmail}`} className="inline-flex items-center gap-1.5 font-medium hover:text-[#0158a7] transition-colors duration-150">
-              <Mail size={14} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
-              {siteConfig.contactEmail}
-            </a>
-            <a
-              href={siteConfig.linkedinUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 font-medium hover:text-[#0158a7] transition-colors duration-150"
-            >
-              <Linkedin size={14} strokeWidth={1.75} style={{ color: 'var(--accent)' }} />
-              LinkedIn · {siteConfig.founderLocation}
-            </a>
           </div>
         </div>
 

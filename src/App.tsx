@@ -7,7 +7,7 @@ import { MarketsPage } from './features/markets';
 import { ProductsPage } from './features/products';
 import { NotificationsPage } from './features/notifications';
 import { CalculatorsPage } from './features/calculators';
-import { AboutPage } from './features/about';
+import { AboutPage, TechnologyPlatformSection } from './features/about';
 import { PortalPage } from './features/portal';
 import { ContactPage } from './features/contact';
 
@@ -92,31 +92,37 @@ export function App() {
         </ErrorBoundary>
       </section>
 
+      <section id="calculators" style={{ backgroundColor: 'var(--surface-subtle)' }}>
+        <ErrorBoundary moduleName="Calculators">
+          <CalculatorsPage onNavigate={scrollToSection} />
+        </ErrorBoundary>
+      </section>
+
+      <section id="about" style={{ backgroundColor: 'var(--bg)' }}>
+        <ErrorBoundary moduleName="About">
+          <AboutPage />
+        </ErrorBoundary>
+      </section>
+
       <section id="notifications" style={{ backgroundColor: 'var(--surface-subtle)' }}>
         <ErrorBoundary moduleName="Notifications">
           <NotificationsPage />
         </ErrorBoundary>
       </section>
 
-      <section id="calculators" style={{ backgroundColor: 'var(--bg)' }}>
-        <ErrorBoundary moduleName="Calculators">
-          <CalculatorsPage onNavigate={scrollToSection} />
+      <section id="platform-partner" style={{ backgroundColor: 'var(--bg)' }}>
+        <ErrorBoundary moduleName="Technology platform partner">
+          <TechnologyPlatformSection onNavigate={scrollToSection} />
         </ErrorBoundary>
       </section>
 
-      <section id="about" style={{ backgroundColor: 'var(--surface-subtle)' }}>
-        <ErrorBoundary moduleName="About">
-          <AboutPage onNavigate={scrollToSection} />
-        </ErrorBoundary>
-      </section>
-
-      <section id="portal" style={{ backgroundColor: 'var(--bg)' }}>
+      <section id="portal" style={{ backgroundColor: 'var(--surface-subtle)' }}>
         <ErrorBoundary moduleName="Portal preview">
           <PortalPage />
         </ErrorBoundary>
       </section>
 
-      <section id="contact" style={{ backgroundColor: 'var(--surface-subtle)' }}>
+      <section id="contact" style={{ backgroundColor: 'var(--bg)' }}>
         <ErrorBoundary moduleName="Contact">
           <ContactPage />
         </ErrorBoundary>

@@ -1,4 +1,3 @@
-import { leaderProfile } from '../about/data';
 import { siteConfig } from '../../shared/config/siteConfig';
 
 export interface OfficeLocation {
@@ -6,19 +5,18 @@ export interface OfficeLocation {
   role: string;
   address: string;
   phone?: string;
-  email: string;
+  email?: string;
   linkLabel?: string;
   linkHref?: string;
 }
 
 export const offices: OfficeLocation[] = [
   {
-    city: leaderProfile.location,
-    role: `${leaderProfile.name} · ${leaderProfile.headline}`,
-    address: 'Partner, Mittal Pankaj & Co',
-    email: leaderProfile.email,
-    linkLabel: 'LinkedIn profile',
-    linkHref: leaderProfile.linkedinUrl,
+    city: siteConfig.brandName,
+    role: `${siteConfig.founderCredential} (${siteConfig.arn})`,
+    address: `Established ${siteConfig.established} · ${siteConfig.clientBase} (indicative, as on ${siteConfig.credentialsAsOf})`,
+    linkLabel: 'View credentials & disclosure',
+    linkHref: '#about',
   },
   {
     city: 'Chennai',
